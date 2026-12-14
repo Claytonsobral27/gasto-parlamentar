@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gasto parlamentar em números — CEAP da Câmara dos Deputados</title>
+  <meta name="description" content="Painel interativo com os gastos da Cota para o Exercício da Atividade Parlamentar (CEAP) dos deputados federais, a partir dos dados abertos da Câmara.">
+  <meta property="og:title" content="Gasto parlamentar em números">
+  <meta property="og:description" content="Quanto, em quê e por quem: painel interativo da cota parlamentar com dados abertos da Câmara dos Deputados.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">Dados abertos · Câmara dos Deputados</p>
+      <h1>Gasto parlamentar em números</h1>
+      <p class="lede">Como os deputados federais usam a Cota para o Exercício da Atividade Parlamentar (CEAP): quanto se gasta, em quê e por quem, a partir dos dados oficiais.</p>
+      <div class="controls">
+        <label for="ano">Período</label>
+        <select id="ano" aria-label="Selecionar período"></select>
+        <span class="updated" id="updated"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <noscript><div class="notice">Este painel precisa de JavaScript para exibir os gráficos.</div></noscript>
+    <div id="aviso" class="notice" role="status" hidden></div>
+
+    <section class="kpis" aria-label="Indicadores principais">
+      <article class="kpi">
+        <h2>Total gasto</h2>
+        <p class="kpi-value" id="kpi-total">—</p>
+        <p class="kpi-note" id="kpi-total-note">&nbsp;</p>
+      </article>
+      <article class="kpi">
+        <h2>Deputados</h2>
+        <p class="kpi-value" id="kpi-deps">—</p>
+        <p class="kpi-note">com ao menos um lançamento no período</p>
+      </article>
+      <article class="kpi">
+        <h2>Média por deputado</h2>
+        <p class="kpi-value" id="kpi-media">—</p>
+        <p class="kpi-note" id="kpi-media-note">por ano</p>
+      </article>
+      <article class="kpi">
+        <h2>Maior categoria</h2>
+        <p class="kpi-value kpi-text" id="kpi-cat">—</p>
+        <p class="kpi-note" id="kpi-cat-note">&nbsp;</p>
+      </article>
+    </section>
+
+    <section class="card wide">
+      <div class="card-head">
+        <h2 id="t-mensal">Evolução mensal</h2>
+        <p class="sub">Soma dos gastos líquidos declarados em cada mês.</p>
+      </div>
+      <div class="chart-box" style="height:320px"><canvas id="c-mensal" role="img" aria-label="Gráfico da evolução mensal do gasto"></canvas></div>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head">
+          <h2>Em que se gasta</h2>
+          <p class="sub">Categorias da cota, em valor total.</p>
+        </div>
+        <div class="chart-box" id="box-cat"><canvas id="c-cat" role="img" aria-label="Gráfico de gasto por categoria"></canvas></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Por partido</h2>
+          <div class="toggle" role="group" aria-label="Métrica por partido">
+            <button type="button" data-chart="partido" data-metric="total" aria-pressed="true">Total</button>
+            <button type="button" data-chart="partido" data-metric="avg" aria-pressed="false">Média por deputado</button>
+          </div>
+          <p class="sub" id="sub-partido"></p>
+        </div>
+        <div class="chart-box" id="box-partido"><canvas id="c-partido" role="img" aria-label="Gráfico de gasto por partido"></canvas></div>
+      </section>
+    </div>
+
+    <section class="card wide">
+      <div class="card-head">
+        <h2>Por estado</h2>
+        <div class="toggle" role="group" aria-label="Métrica por estado">
+          <button type="button" data-chart="uf" data-metric="total" aria-pressed="true">Total</button>
+          <button type="button" data-chart="uf" data-metric="avg" aria-pressed="false">Média por deputado</button>
+        </div>
+        <p class="sub">Estado de eleição do deputado.</p>
+      </div>
+      <div class="chart-box" style="height:340px"><canvas id="c-uf" role="img" aria-label="Gráfico de gasto por estado"></canvas></div>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head">
+          <h2>Deputados com maior gasto</h2>
+          <p class="sub">Os 15 maiores totais no período.</p>
+        </div>
+        <div class="chart-box" id="box-top"><canvas id="c-top" role="img" aria-label="Gráfico dos 15 deputados com maior gasto"></canvas></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Maiores fornecedores</h2>
+          <p class="sub">Empresas (CNPJ) que mais receberam, entre as 100 maiores de cada ano.</p>
+        </div>
+        <div class="table-wrap">
+          <table id="t-forn">
+            <thead><tr><th scope="col">Fornecedor</th><th scope="col" class="num">Total</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="card wide">
+      <div class="card-head">
+        <h2>Todos os deputados</h2>
+        <p class="sub">Busque por nome e filtre por partido ou estado. Clique no cabeçalho para ordenar.</p>
+      </div>
+      <div class="filters">
+        <input type="search" id="q" placeholder="Buscar deputado…" aria-label="Buscar deputado por nome">
+        <select id="f-partido" aria-label="Filtrar por partido"><option value="">Todos os partidos</option></select>
+        <select id="f-uf" aria-label="Filtrar por estado"><option value="">Todos os estados</option></select>
+      </div>
+      <div class="table-wrap">
+        <table id="t-deps">
+          <thead>
+            <tr>
+              <th scope="col"><button type="button" data-sort="nome">Deputado</button></th>
+              <th scope="col"><button type="button" data-sort="partido">Partido</button></th>
+              <th scope="col"><button type="button" data-sort="uf">UF</button></th>
+              <th scope="col" class="num"><button type="button" data-sort="total">Total</button></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span id="t-count"></span>
+        <button type="button" id="t-more" class="btn">Mostrar mais</button>
+      </div>
+    </section>
+
+    <section class="card wide method">
+      <h2>Sobre os dados</h2>
+      <ul>
+        <li><strong>Fonte:</strong> <a href="https://www.camara.leg.br/transparencia/gastos-parlamentares" target="_blank" rel="noopener">Portal da Câmara dos Deputados — Gastos parlamentares (CEAP)</a>, via dados abertos. O painel é atualizado automaticamente toda semana.</li>
+        <li><strong>Valores:</strong> líquidos (já descontadas glosas), em reais nominais, sem correção pela inflação. O ano mais recente pode estar incompleto.</li>
+        <li><strong>Escopo:</strong> lançamentos de deputados. Lançamentos de lideranças partidárias, que não pertencem a um deputado específico, ficam de fora dos recortes. O ranking de fornecedores considera apenas pessoas jurídicas.</li>
+        <li><strong>Interpretação:</strong> os números mostram o que foi declarado e reembolsado dentro das regras da cota. Eles não indicam, por si só, qualquer irregularidade. Gastos mais altos podem refletir, por exemplo, a distância do estado até Brasília.</li>
+        <li><strong>Médias por partido e estado</strong> usam deputado-ano como unidade. No filtro de médias por partido, só aparecem partidos com ao menos 5 deputados-ano.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Projeto de código aberto. Dados: Câmara dos Deputados (licença de dados abertos). Feito com Chart.js.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
