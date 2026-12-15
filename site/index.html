@@ -3,165 +3,239 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gasto parlamentar em números — CEAP da Câmara dos Deputados</title>
-  <meta name="description" content="Painel interativo com os gastos da Cota para o Exercício da Atividade Parlamentar (CEAP) dos deputados federais, a partir dos dados abertos da Câmara.">
+  <title>Gasto parlamentar em números</title>
+  <meta name="description" content="Quanto os deputados federais gastam com a cota parlamentar, em quê e quem mais gasta. Painel interativo com dados abertos da Câmara dos Deputados.">
+  <meta name="theme-color" content="#0b1d33">
   <meta property="og:title" content="Gasto parlamentar em números">
-  <meta property="og:description" content="Quanto, em quê e por quem: painel interativo da cota parlamentar com dados abertos da Câmara dos Deputados.">
+  <meta property="og:description" content="Um ponto por deputado: quanto se gasta com a cota parlamentar, em quê e quem mais gasta.">
   <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="wrap">
-      <p class="eyebrow">Dados abertos · Câmara dos Deputados</p>
-      <h1>Gasto parlamentar em números</h1>
-      <p class="lede">Como os deputados federais usam a Cota para o Exercício da Atividade Parlamentar (CEAP): quanto se gasta, em quê e por quem, a partir dos dados oficiais.</p>
-      <div class="controls">
-        <label for="ano">Período</label>
-        <select id="ano" aria-label="Selecionar período"></select>
-        <span class="updated" id="updated"></span>
-      </div>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="bar" id="topo">
+    <div class="bar-in">
+      <a class="brand" href="#topo">Gasto parlamentar</a>
+      <div class="years" id="anos" role="group" aria-label="Período"></div>
     </div>
   </header>
 
-  <main class="wrap">
-    <noscript><div class="notice">Este painel precisa de JavaScript para exibir os gráficos.</div></noscript>
-    <div id="aviso" class="notice" role="status" hidden></div>
+  <section class="hero" aria-labelledby="titulo">
+    <div class="wrap">
+      <h1 id="titulo">Gasto parlamentar em números</h1>
+      <p class="lede">Quanto os deputados federais gastam com a cota parlamentar, em quê e quem mais gasta, a partir dos dados abertos da Câmara.</p>
 
-    <section class="kpis" aria-label="Indicadores principais">
-      <article class="kpi">
-        <h2>Total gasto</h2>
-        <p class="kpi-value" id="kpi-total">—</p>
-        <p class="kpi-note" id="kpi-total-note">&nbsp;</p>
-      </article>
-      <article class="kpi">
-        <h2>Deputados</h2>
-        <p class="kpi-value" id="kpi-deps">—</p>
-        <p class="kpi-note">com ao menos um lançamento no período</p>
-      </article>
-      <article class="kpi">
-        <h2>Média por deputado</h2>
-        <p class="kpi-value" id="kpi-media">—</p>
-        <p class="kpi-note" id="kpi-media-note">por ano</p>
-      </article>
-      <article class="kpi">
-        <h2>Maior categoria</h2>
-        <p class="kpi-value kpi-text" id="kpi-cat">—</p>
-        <p class="kpi-note" id="kpi-cat-note">&nbsp;</p>
-      </article>
-    </section>
+      <figure class="plenario" id="plenario">
+        <svg id="hemi" class="hemi" role="img" aria-label="Plenário com um ponto por deputado"></svg>
+        <figcaption class="plenario-centro">
+          <span class="total" id="total">—</span>
+          <span class="total-cap" id="total-cap">&nbsp;</span>
+        </figcaption>
+      </figure>
 
-    <section class="card wide">
-      <div class="card-head">
-        <h2 id="t-mensal">Evolução mensal</h2>
-        <p class="sub">Soma dos gastos líquidos declarados em cada mês.</p>
+      <div class="hemi-legend" aria-hidden="true">
+        <span>Gastou menos</span>
+        <span class="ramp"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i></span>
+        <span>Gastou mais</span>
+        <span class="hot-key"><i class="ch"></i>10% que mais gastaram</span>
       </div>
-      <div class="chart-box" style="height:320px"><canvas id="c-mensal" role="img" aria-label="Gráfico da evolução mensal do gasto"></canvas></div>
-    </section>
+      <p class="hint">Cada ponto é um deputado, agrupados por partido. Passe o mouse sobre um ponto para ver os valores e clique para achar o deputado na tabela.</p>
 
-    <div class="grid2">
-      <section class="card">
-        <div class="card-head">
-          <h2>Em que se gasta</h2>
-          <p class="sub">Categorias da cota, em valor total.</p>
-        </div>
-        <div class="chart-box" id="box-cat"><canvas id="c-cat" role="img" aria-label="Gráfico de gasto por categoria"></canvas></div>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2>Por partido</h2>
-          <div class="toggle" role="group" aria-label="Métrica por partido">
-            <button type="button" data-chart="partido" data-metric="total" aria-pressed="true">Total</button>
-            <button type="button" data-chart="partido" data-metric="avg" aria-pressed="false">Média por deputado</button>
-          </div>
-          <p class="sub" id="sub-partido"></p>
-        </div>
-        <div class="chart-box" id="box-partido"><canvas id="c-partido" role="img" aria-label="Gráfico de gasto por partido"></canvas></div>
-      </section>
+      <dl class="stats">
+        <div><dt>Deputados</dt><dd id="s-deps">—</dd></div>
+        <div><dt>Média por deputado</dt><dd id="s-media">—</dd></div>
+        <div><dt>Notas fiscais</dt><dd id="s-docs">—</dd></div>
+      </dl>
+      <p class="aviso" id="aviso" role="status" hidden></p>
     </div>
+  </section>
 
-    <section class="card wide">
-      <div class="card-head">
-        <h2>Por estado</h2>
-        <div class="toggle" role="group" aria-label="Métrica por estado">
-          <button type="button" data-chart="uf" data-metric="total" aria-pressed="true">Total</button>
-          <button type="button" data-chart="uf" data-metric="avg" aria-pressed="false">Média por deputado</button>
-        </div>
-        <p class="sub">Estado de eleição do deputado.</p>
+  <main id="conteudo">
+    <div class="wrap"><div id="erro" class="erro" role="alert" hidden></div></div>
+
+    <section class="sec" id="resumo" aria-labelledby="h-resumo">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="h-resumo">O que os dados mostram</h2>
+          <p class="sub">Quatro números calculados para o período escolhido.</p>
+        </header>
+        <ul class="insights" id="insights"></ul>
       </div>
-      <div class="chart-box" style="height:340px"><canvas id="c-uf" role="img" aria-label="Gráfico de gasto por estado"></canvas></div>
     </section>
 
-    <div class="grid2">
-      <section class="card">
-        <div class="card-head">
-          <h2>Deputados com maior gasto</h2>
-          <p class="sub">Os 15 maiores totais no período.</p>
-        </div>
-        <div class="chart-box" id="box-top"><canvas id="c-top" role="img" aria-label="Gráfico dos 15 deputados com maior gasto"></canvas></div>
-      </section>
+    <section class="sec" id="tempo" aria-labelledby="h-tempo">
+      <div class="wrap">
+        <header class="sec-head with-ctl">
+          <div>
+            <h2 id="h-tempo">Quando se gasta</h2>
+            <p class="sub">Soma mensal dos gastos líquidos declarados.</p>
+          </div>
+          <div class="seg" id="evo-toggle" role="group" aria-label="Forma de exibição">
+            <button type="button" data-mode="serie" aria-pressed="true">Linha do tempo</button>
+            <button type="button" data-mode="anos" aria-pressed="false">Comparar anos</button>
+          </div>
+        </header>
+        <div class="chart h-340"><canvas id="c-evo" role="img" aria-label="Gráfico do gasto mensal"></canvas></div>
 
-      <section class="card">
-        <div class="card-head">
-          <h2>Maiores fornecedores</h2>
-          <p class="sub">Empresas (CNPJ) que mais receberam, entre as 100 maiores de cada ano.</p>
+        <h3 class="mini">Calendário de gastos</h3>
+        <p class="sub">Cada quadrado é um mês. Quanto mais escuro, maior o gasto.</p>
+        <div class="heat" id="heat" role="img" aria-label="Mapa de calor do gasto por mês e ano"></div>
+      </div>
+    </section>
+
+    <section class="sec" id="categorias" aria-labelledby="h-cat">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="h-cat">Em que se gasta e quem recebe</h2>
+          <p class="sub">As categorias da cota e as empresas que mais receberam no período.</p>
+        </header>
+        <div class="cols">
+          <div>
+            <h3 class="mini">Categorias de despesa</h3>
+            <ol class="ranked" id="cat-list"></ol>
+          </div>
+          <div>
+            <h3 class="mini">Maiores fornecedores</h3>
+            <p class="sub">Somente empresas, entre as 100 maiores de cada ano.</p>
+            <ol class="ranked" id="forn-list"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="concentracao" aria-labelledby="h-conc">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="h-conc">Quem mais gasta</h2>
+          <p class="sub" id="sub-conc"></p>
+        </header>
+        <div class="cols">
+          <div>
+            <h3 class="mini">Concentração do gasto</h3>
+            <div class="chart h-340"><canvas id="c-lorenz" role="img" aria-label="Curva de concentração do gasto entre deputados"></canvas></div>
+            <p class="note" id="note-gini"></p>
+          </div>
+          <div>
+            <h3 class="mini">Os 10 deputados com maior gasto</h3>
+            <div class="chart" id="box-top"><canvas id="c-top" role="img" aria-label="Gráfico dos 10 deputados com maior gasto"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="partidos" aria-labelledby="h-part">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="h-part">Como os partidos se comparam</h2>
+          <p class="sub">Cada bolha é um partido. Quanto mais à direita, maior a bancada; quanto mais alto, maior o gasto médio por deputado. O tamanho da bolha mostra o gasto total.</p>
+        </header>
+        <div class="chart h-420"><canvas id="c-part" role="img" aria-label="Gráfico de bolhas: bancada, gasto médio e gasto total por partido"></canvas></div>
+        <p class="note">Aparecem partidos com pelo menos 5 deputados-ano. Os partidos com maior gasto total têm nome no gráfico; passe o mouse nas demais bolhas.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="estados" aria-labelledby="h-uf">
+      <div class="wrap">
+        <header class="sec-head with-ctl">
+          <div>
+            <h2 id="h-uf">Estados</h2>
+            <p class="sub">Estado pelo qual o deputado foi eleito. Escolha um estado para ver os detalhes.</p>
+          </div>
+          <div class="seg" id="uf-toggle" role="group" aria-label="Métrica por estado">
+            <button type="button" data-metric="avg" aria-pressed="true">Média por deputado</button>
+            <button type="button" data-metric="total" aria-pressed="false">Total</button>
+          </div>
+        </header>
+        <div class="uf-layout">
+          <div>
+            <div class="tilemap" id="tilemap" role="group" aria-label="Mapa de blocos dos estados brasileiros"></div>
+            <div class="scale" aria-hidden="true">
+              <span id="scale-min">menor</span>
+              <span class="ramp-wide" id="scale-ramp"></span>
+              <span id="scale-max">maior</span>
+            </div>
+          </div>
+          <aside class="uf-detail" id="uf-detail" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="deputados" aria-labelledby="h-deps">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="h-deps">Todos os deputados</h2>
+          <p class="sub">Busque por nome e filtre por partido ou estado. Clique no cabeçalho para ordenar.</p>
+        </header>
+        <div class="filters">
+          <input type="search" id="q" placeholder="Buscar deputado" aria-label="Buscar deputado por nome">
+          <select id="f-partido" aria-label="Filtrar por partido"><option value="">Todos os partidos</option></select>
+          <select id="f-uf" aria-label="Filtrar por estado"><option value="">Todos os estados</option></select>
         </div>
         <div class="table-wrap">
-          <table id="t-forn">
-            <thead><tr><th scope="col">Fornecedor</th><th scope="col" class="num">Total</th></tr></thead>
+          <table id="t-deps">
+            <thead>
+              <tr>
+                <th scope="col"><button type="button" data-sort="nome">Deputado</button></th>
+                <th scope="col"><button type="button" data-sort="partido">Partido</button></th>
+                <th scope="col"><button type="button" data-sort="uf">UF</button></th>
+                <th scope="col" class="num"><button type="button" data-sort="total">Total</button></th>
+              </tr>
+            </thead>
             <tbody></tbody>
           </table>
         </div>
-      </section>
-    </div>
-
-    <section class="card wide">
-      <div class="card-head">
-        <h2>Todos os deputados</h2>
-        <p class="sub">Busque por nome e filtre por partido ou estado. Clique no cabeçalho para ordenar.</p>
-      </div>
-      <div class="filters">
-        <input type="search" id="q" placeholder="Buscar deputado…" aria-label="Buscar deputado por nome">
-        <select id="f-partido" aria-label="Filtrar por partido"><option value="">Todos os partidos</option></select>
-        <select id="f-uf" aria-label="Filtrar por estado"><option value="">Todos os estados</option></select>
-      </div>
-      <div class="table-wrap">
-        <table id="t-deps">
-          <thead>
-            <tr>
-              <th scope="col"><button type="button" data-sort="nome">Deputado</button></th>
-              <th scope="col"><button type="button" data-sort="partido">Partido</button></th>
-              <th scope="col"><button type="button" data-sort="uf">UF</button></th>
-              <th scope="col" class="num"><button type="button" data-sort="total">Total</button></th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <div class="table-foot">
-        <span id="t-count"></span>
-        <button type="button" id="t-more" class="btn">Mostrar mais</button>
+        <div class="table-foot">
+          <span id="t-count"></span>
+          <button type="button" id="t-more" class="btn">Mostrar mais</button>
+        </div>
       </div>
     </section>
 
-    <section class="card wide method">
-      <h2>Sobre os dados</h2>
-      <ul>
-        <li><strong>Fonte:</strong> <a href="https://www.camara.leg.br/transparencia/gastos-parlamentares" target="_blank" rel="noopener">Portal da Câmara dos Deputados — Gastos parlamentares (CEAP)</a>, via dados abertos. O painel é atualizado automaticamente toda semana.</li>
-        <li><strong>Valores:</strong> líquidos (já descontadas glosas), em reais nominais, sem correção pela inflação. O ano mais recente pode estar incompleto.</li>
-        <li><strong>Escopo:</strong> lançamentos de deputados. Lançamentos de lideranças partidárias, que não pertencem a um deputado específico, ficam de fora dos recortes. O ranking de fornecedores considera apenas pessoas jurídicas.</li>
-        <li><strong>Interpretação:</strong> os números mostram o que foi declarado e reembolsado dentro das regras da cota. Eles não indicam, por si só, qualquer irregularidade. Gastos mais altos podem refletir, por exemplo, a distância do estado até Brasília.</li>
-        <li><strong>Médias por partido e estado</strong> usam deputado-ano como unidade. No filtro de médias por partido, só aparecem partidos com ao menos 5 deputados-ano.</li>
-      </ul>
+    <section class="about" id="projeto" aria-labelledby="h-proj">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="h-proj">Como este painel foi feito</h2>
+          <p class="sub">Um projeto de dados de ponta a ponta, com atualização automática.</p>
+        </header>
+        <ol class="steps">
+          <li>
+            <h3>Coleta</h3>
+            <p>Um script em Python baixa os arquivos oficiais da cota parlamentar, um por ano, direto do portal da Câmara.</p>
+          </li>
+          <li>
+            <h3>Tratamento</h3>
+            <p>Os valores são limpos e somados por mês, categoria, deputado e fornecedor. Lançamentos de lideranças e pessoas físicas ficam de fora.</p>
+          </li>
+          <li>
+            <h3>Publicação</h3>
+            <p>O GitHub Actions refaz o processo toda semana e publica o site no GitHub Pages, sem nenhum servidor.</p>
+          </li>
+        </ol>
+        <p class="stack">Python, JavaScript, Chart.js, GitHub Actions e GitHub Pages.</p>
+        <p class="links">
+          <a class="btn-light" href="https://github.com/Claytonsobral27/gasto-parlamentar" target="_blank" rel="noopener">Ver o código no GitHub</a>
+          <a class="link-light" href="https://www.camara.leg.br/transparencia/gastos-parlamentares" target="_blank" rel="noopener">Fonte dos dados na Câmara</a>
+        </p>
+        <h3 class="mini light">Antes de tirar conclusões</h3>
+        <ul class="notes">
+          <li>Os valores são líquidos (já descontadas as glosas), em reais nominais, sem correção pela inflação. O ano mais recente pode estar incompleto.</li>
+          <li>Os números mostram o que foi declarado dentro das regras da cota. Eles não indicam, por si só, qualquer irregularidade.</li>
+          <li>Gastos maiores podem refletir, por exemplo, a distância do estado até Brasília e o tamanho do eleitorado.</li>
+          <li>Médias por partido e estado usam deputado-ano como unidade.</li>
+        </ul>
+      </div>
     </section>
   </main>
 
   <footer class="foot">
-    <div class="wrap">
-      <p>Projeto de código aberto. Dados: Câmara dos Deputados (licença de dados abertos). Feito com Chart.js.</p>
-    </div>
+    <div class="wrap"><p>Dados abertos da Câmara dos Deputados. Código aberto.</p></div>
   </footer>
+
+  <div id="tip" class="tip" role="tooltip" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="app.js"></script>

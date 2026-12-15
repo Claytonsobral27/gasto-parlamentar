@@ -2,10 +2,14 @@
 
 Painel interativo (site estático para GitHub Pages) com os gastos da **Cota para o Exercício da Atividade Parlamentar (CEAP)** dos deputados federais, a partir dos dados abertos da Câmara dos Deputados.
 
-- Evolução mensal, gasto por categoria, partido, estado e deputado
-- Ranking de fornecedores (apenas pessoas jurídicas)
-- Tabela pesquisável de todos os deputados
-- Filtro por ano, modo claro/escuro, layout para celular
+- Abertura com um plenário de pontos: cada ponto é um deputado, agrupado por partido e colorido pelo gasto
+- Quatro conclusões calculadas automaticamente para o período escolhido
+- Evolução mensal (linha do tempo ou comparação entre anos) e calendário de gastos
+- Categorias de despesa e maiores fornecedores (apenas empresas)
+- Concentração do gasto (curva de Lorenz e índice de Gini) e ranking dos deputados
+- Bolhas por partido (bancada x gasto médio x gasto total) e mapa de blocos dos estados
+- Tabela pesquisável com todos os deputados
+- Seletor de ano fixo no topo, modo claro/escuro e layout para celular
 - Dados atualizados automaticamente toda semana
 
 ## Como funciona
