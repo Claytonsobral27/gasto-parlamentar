@@ -601,8 +601,8 @@
     });
     const shown = rows.slice(0, t.shown);
     $('#t-deps tbody').innerHTML = shown.length
-      ? shown.map((d) => `<tr><td>${esc(titleCase(d.nome))}</td><td>${esc(d.partido)}</td><td>${esc(d.uf)}</td><td class="num">${BRL.format(d.total)}</td></tr>`).join('')
-      : '<tr><td colspan="4">Nenhum deputado encontrado. Tente outro nome ou limpe os filtros.</td></tr>';
+      ? shown.map((d) => `<tr><td>${esc(titleCase(d.nome))}</td><td>${esc(d.partido)}</td><td>${esc(d.uf)}</td><td class="num">${BRL.format(d.total)}</td><td class="acao"><a class="lnk" href="#/detalhe?dep=${encodeURIComponent(d.id)}${state.year === 'todos' ? '' : '&ano=' + state.year}">Ver despesas</a></td></tr>`).join('')
+      : '<tr><td colspan="5">Nenhum deputado encontrado. Tente outro nome ou limpe os filtros.</td></tr>';
     $('#t-count').textContent = `${NUM.format(shown.length)} de ${NUM.format(rows.length)} deputados`;
     $('#t-more').hidden = shown.length >= rows.length;
     document.querySelectorAll('#t-deps th').forEach((th) => {
@@ -695,7 +695,11 @@
 
     setupHemiEvents();
     setupHeatEvents();
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => state.data && renderAll());
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (!state.data) return;
+      renderAll();
+      window.dispatchEvent(new Event('gp:theme'));
+    });
   }
 
   function showError(html) {
@@ -722,6 +726,14 @@
     fillFilters();
     setupEvents();
     renderAll();
+
+    // Ponto de integração com as abas de detalhamento (detalhe.js).
+    window.GP = {
+      state,
+      ready: true,
+      util: { esc, norm, titleCase, fmtCnpj, css, draw, tooltipBase, scaleBase, seq, BRL, BRL_C, NUM, PCT, MESES, MESES_LONGOS },
+    };
+    window.dispatchEvent(new Event('gp:ready'));
   }
 
   init();
