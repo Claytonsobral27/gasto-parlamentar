@@ -4,8 +4,21 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "0 9 * * 1" # toda segunda-feira, 09:00 UTC (06:00 em Brasília)
-  workflow_dispatch: # permite rodar manualmente na aba Actions
+    - cron: "0 9 * * *" # todos os dias, 09:00 UTC = 06:00 em Brasília (sem horário de verão desde 2019)
+  workflow_dispatch: # execução manual na aba Actions
+    inputs:
+      full_refresh:
+        description: "Baixar de novo também os anos já encerrados (ignora o cache)"
+        type: boolean
+        default: false
+      force:
+        description: "Ignorar a trava que impede publicar menos dados que o site atual"
+        type: boolean
+        default: false
+      publicar:
+        description: "Publicar no GitHub Pages (desmarque para só testar a coleta)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -14,11 +27,12 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false # nunca cancela uma publicação em andamento
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -26,17 +40,53 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Baixar a CEAP e gerar site/data/dados.json
+      - name: Testes do pipeline (sem rede)
+        run: python -m unittest discover -s tests
+
+      # Anos encerrados mudam raramente: reaproveita os .zip por até 31 dias.
+      # O ano atual e o anterior são sempre baixados de novo (a Câmara lança despesas com atraso).
+      - name: Cache dos arquivos oficiais
+        uses: actions/cache@v4
+        with:
+          path: .cache/Ano-*.csv.zip*
+          key: ceap-zips-${{ github.run_id }}
+          restore-keys: ceap-zips-
+
+      - name: Coletar a CEAP e gerar site/data
+        env:
+          FULL_REFRESH: ${{ inputs.full_refresh && '1' || '0' }}
+          FORCE: ${{ inputs.force && '1' || '0' }}
         run: python scripts/build_data.py
 
+      - name: Validar consistência dos dados gerados
+        run: python scripts/validate_data.py site/data
+
+      - name: Resumo da execução
+        if: always()
+        run: |
+          if [ -f .cache/logs/resumo.md ]; then cat .cache/logs/resumo.md >> "$GITHUB_STEP_SUMMARY"; fi
+          echo "- Evento: \`${{ github.event_name }}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar os logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-coleta
+          path: .cache/logs/
+          retention-days: 30
+          if-no-files-found: ignore
+
       - uses: actions/configure-pages@v5
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publicar }}
 
       - uses: actions/upload-pages-artifact@v3
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publicar }}
         with:
           path: site
 
   deploy:
     needs: build
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.publicar }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

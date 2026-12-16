@@ -19,11 +19,18 @@
 
   <header class="bar" id="topo">
     <div class="bar-in">
-      <a class="brand" href="#topo">Gasto parlamentar</a>
+      <a class="brand" href="#/">Gasto parlamentar</a>
+      <nav class="tabs" id="tabs" aria-label="Seções do painel">
+        <a href="#/" data-view="panorama" aria-current="page">Panorama</a>
+        <a href="#/detalhe" data-view="detalhe">Detalhamento</a>
+        <a href="#/fornecedores" data-view="fornecedores">Fornecedores</a>
+        <a href="#/alertas" data-view="alertas">Alertas</a>
+      </nav>
       <div class="years" id="anos" role="group" aria-label="Período"></div>
     </div>
   </header>
 
+  <div id="view-panorama" class="view">
   <section class="hero" aria-labelledby="titulo">
     <div class="wrap">
       <h1 id="titulo">Gasto parlamentar em números</h1>
@@ -51,6 +58,7 @@
         <div><dt>Notas fiscais</dt><dd id="s-docs">—</dd></div>
       </dl>
       <p class="aviso" id="aviso" role="status" hidden></p>
+      <p class="atualizacao" id="atualizacao" role="status" hidden></p>
     </div>
   </section>
 
@@ -168,7 +176,7 @@
       <div class="wrap">
         <header class="sec-head">
           <h2 id="h-deps">Todos os deputados</h2>
-          <p class="sub">Busque por nome e filtre por partido ou estado. Clique no cabeçalho para ordenar.</p>
+          <p class="sub">Busque por nome e filtre por partido ou estado. Clique no cabeçalho para ordenar e em "Ver despesas" para ver cada lançamento do deputado.</p>
         </header>
         <div class="filters">
           <input type="search" id="q" placeholder="Buscar deputado" aria-label="Buscar deputado por nome">
@@ -183,6 +191,7 @@
                 <th scope="col"><button type="button" data-sort="partido">Partido</button></th>
                 <th scope="col"><button type="button" data-sort="uf">UF</button></th>
                 <th scope="col" class="num"><button type="button" data-sort="total">Total</button></th>
+                <th scope="col"><span class="vh">Despesas</span></th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -212,7 +221,7 @@
           </li>
           <li>
             <h3>Publicação</h3>
-            <p>O GitHub Actions refaz o processo toda semana e publica o site no GitHub Pages, sem nenhum servidor.</p>
+            <p>O GitHub Actions refaz o processo todos os dias, às 6h de Brasília, confere os dados e publica o site no GitHub Pages, sem nenhum servidor.</p>
           </li>
         </ol>
         <p class="stack">Python, JavaScript, Chart.js, GitHub Actions e GitHub Pages.</p>
@@ -230,14 +239,190 @@
       </div>
     </section>
   </main>
+  </div><!-- /view-panorama -->
+
+  <!-- ============ Detalhamento de Despesas ============ -->
+  <main id="view-detalhe" class="view" hidden>
+    <section class="sec" aria-labelledby="h-det">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="h-det" tabindex="-1">Detalhamento de Despesas</h2>
+          <p class="sub">Escolha um deputado para ver, lançamento a lançamento, o que foi pago com a cota parlamentar. Os dados vêm dos arquivos oficiais da Câmara; o comprovante aparece quando a Câmara o disponibiliza.</p>
+        </header>
+
+        <div class="combo">
+          <label for="d-busca">Deputado</label>
+          <input type="search" id="d-busca" placeholder="Digite o nome do deputado" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="d-sug" aria-autocomplete="list">
+          <ul id="d-sug" class="combo-list" role="listbox" aria-label="Deputados encontrados" hidden></ul>
+        </div>
+
+        <p class="erro" id="d-erro" role="alert" hidden></p>
+        <p class="vazio" id="d-vazio">Nenhum deputado selecionado. Digite um nome acima ou use "Ver despesas" na tabela do Panorama.</p>
+
+        <div id="d-corpo" hidden>
+          <div class="ent-head">
+            <h3 id="d-nome"></h3>
+            <p class="chips-line" id="d-sub"></p>
+          </div>
+          <dl class="kpis" id="d-kpis"></dl>
+          <p class="note" id="d-kpi-nota"></p>
+
+          <div class="cols">
+            <div>
+              <h3 class="mini">Principais categorias de despesa</h3>
+              <div class="chart" id="d-box-cat"><canvas id="c-d-cat" role="img" aria-label="Gráfico das principais categorias de despesa do deputado"></canvas></div>
+            </div>
+            <div>
+              <h3 class="mini">Histórico de despesas</h3>
+              <div class="chart h-300"><canvas id="c-d-hist" role="img" aria-label="Gráfico do gasto do deputado ao longo do tempo"></canvas></div>
+            </div>
+          </div>
+
+          <h3 class="mini">Lançamentos</h3>
+          <div class="fgrid" id="d-filtros">
+            <label class="fld"><span>Ano</span><select id="d-ano"></select></label>
+            <label class="fld"><span>Mês</span><select id="d-mes"></select></label>
+            <label class="fld fld-w"><span>Categoria</span><select id="d-cat"></select></label>
+            <label class="fld fld-w"><span>Fornecedor (nome ou CNPJ)</span><input type="search" id="d-forn" placeholder="Buscar fornecedor" autocomplete="off"></label>
+            <label class="fld"><span>Valor líquido mínimo (R$)</span><input type="text" id="d-min" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+            <label class="fld"><span>Valor líquido máximo (R$)</span><input type="text" id="d-max" inputmode="decimal" placeholder="sem limite" autocomplete="off"></label>
+            <label class="fld"><span>Ordenar por</span>
+              <select id="d-ord">
+                <option value="data:desc">Data, mais recentes</option>
+                <option value="data:asc">Data, mais antigas</option>
+                <option value="valor:desc">Valor, maiores</option>
+                <option value="valor:asc">Valor, menores</option>
+              </select>
+            </label>
+            <div class="fld fld-chk">
+              <label><input type="checkbox" id="d-alerta"> Só com alerta estatístico</label>
+              <button type="button" class="btn btn-sm" id="d-limpar">Limpar filtros</button>
+            </div>
+          </div>
+          <p class="faixa" id="d-only" hidden></p>
+
+          <div class="table-wrap">
+            <table id="t-det" class="rt">
+              <thead>
+                <tr>
+                  <th scope="col"><button type="button" data-sort="data">Data</button></th>
+                  <th scope="col">Tipo de despesa</th>
+                  <th scope="col">Fornecedor</th>
+                  <th scope="col">CNPJ</th>
+                  <th scope="col" class="num">Valor do documento</th>
+                  <th scope="col" class="num"><button type="button" data-sort="valor">Valor líquido</button></th>
+                  <th scope="col">Nº do documento</th>
+                  <th scope="col">Comprovante</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <span id="d-count" role="status"></span>
+            <span class="pager" id="d-pager"></span>
+          </div>
+          <p class="note">Valores em reais nominais. "Valor líquido" já desconta glosas. Os rótulos de alerta são indícios estatísticos e não indicam, por si só, qualquer irregularidade.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Consulta por fornecedor ============ -->
+  <main id="view-fornecedores" class="view" hidden>
+    <section class="sec" aria-labelledby="h-forn">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="h-forn" tabindex="-1">Consulta por fornecedor</h2>
+          <p class="sub">Pesquise empresas que receberam recursos da cota parlamentar, pelo nome ou pelo CNPJ, e veja quais deputados as contrataram. Pessoas físicas não aparecem aqui.</p>
+        </header>
+        <div class="fgrid fgrid-2">
+          <label class="fld fld-w"><span>Nome da empresa ou CNPJ</span><input type="search" id="f-busca" placeholder="Ex.: nome da empresa ou 00.000.000/0001-00" autocomplete="off"></label>
+          <label class="fld"><span>Ano</span><select id="f-ano"></select></label>
+        </div>
+        <p class="erro" id="f-erro" role="alert" hidden></p>
+        <p class="note" id="f-nota-res"></p>
+        <ol class="resultados" id="f-res"></ol>
+
+        <div id="f-det" hidden>
+          <div class="ent-head">
+            <h3 id="f-nome"></h3>
+            <p class="chips-line" id="f-sub"></p>
+          </div>
+          <dl class="kpis" id="f-kpis"></dl>
+          <div class="cols">
+            <div>
+              <h3 class="mini">Deputados que contrataram</h3>
+              <div class="table-wrap"><table class="rt" id="t-f-deps">
+                <thead><tr><th scope="col">Deputado</th><th scope="col" class="num">Total recebido</th><th scope="col" class="num">Lançamentos</th><th scope="col"><span class="vh">Despesas</span></th></tr></thead>
+                <tbody></tbody>
+              </table></div>
+              <p class="table-foot"><span id="f-deps-count"></span><button type="button" class="btn btn-sm" id="f-deps-mais" hidden>Mostrar mais</button></p>
+            </div>
+            <div>
+              <h3 class="mini">Total recebido por ano</h3>
+              <div class="chart h-300"><canvas id="c-f-ano" role="img" aria-label="Gráfico do total recebido pelo fornecedor por ano"></canvas></div>
+            </div>
+          </div>
+          <h3 class="mini">Lançamentos individuais</h3>
+          <div class="table-wrap"><table class="rt" id="t-f-lanc">
+            <thead><tr><th scope="col">Data</th><th scope="col">Deputado</th><th scope="col">Tipo de despesa</th><th scope="col" class="num">Valor líquido</th><th scope="col">Nº do documento</th><th scope="col"><span class="vh">Detalhes</span></th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <div class="table-foot"><span id="f-count" role="status"></span><span class="pager" id="f-pager"></span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Alertas estatísticos ============ -->
+  <main id="view-alertas" class="view" hidden>
+    <section class="sec" aria-labelledby="h-alert">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="h-alert" tabindex="-1">Alertas estatísticos</h2>
+          <p class="sub">Padrões incomuns nos dados da cota parlamentar, calculados automaticamente.</p>
+        </header>
+        <aside class="aviso-forte" role="note">
+          <strong>Leia antes de interpretar.</strong> Um alerta é apenas um indício estatístico: ele aponta algo que foge do padrão dos demais lançamentos. <strong>Não comprova fraude nem irregularidade.</strong> Despesas repetidas, valores altos e fornecedores concentrados costumam ter explicações legítimas. Cada alerta traz o motivo e leva ao lançamento original para conferência.
+        </aside>
+        <div class="fgrid fgrid-2">
+          <label class="fld"><span>Ano</span><select id="a-ano"></select></label>
+          <div class="fld fld-w"><span id="a-tipo-rot">Tipo de alerta</span><div class="seg seg-wrap" id="a-tipos" role="group" aria-labelledby="a-tipo-rot"></div></div>
+        </div>
+        <p class="erro" id="a-erro" role="alert" hidden></p>
+        <p class="note" id="a-resumo" role="status"></p>
+        <ol class="alertas" id="a-lista"></ol>
+        <div class="table-foot"><span id="a-count"></span><button type="button" class="btn" id="a-mais" hidden>Mostrar mais</button></div>
+        <details class="criterios" id="a-criterios">
+          <summary>Como os alertas são calculados</summary>
+          <ul id="a-criterios-lista"></ul>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg" aria-labelledby="dlg-titulo">
+    <div class="dlg-in">
+      <header class="dlg-head">
+        <h3 id="dlg-titulo">Lançamento</h3>
+        <button type="button" class="btn btn-sm" id="dlg-fechar">Fechar</button>
+      </header>
+      <div id="dlg-body"></div>
+    </div>
+  </dialog>
 
   <footer class="foot">
-    <div class="wrap"><p>Dados abertos da Câmara dos Deputados. Código aberto.</p></div>
+    <div class="wrap">
+      <p>Dados abertos da Câmara dos Deputados. Código aberto.</p>
+      <p id="foot-atualizacao" hidden></p>
+    </div>
   </footer>
 
   <div id="tip" class="tip" role="tooltip" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="app.js"></script>
+  <script src="detalhe.js"></script>
 </body>
 </html>
