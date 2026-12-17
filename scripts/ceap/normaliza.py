@@ -151,8 +151,13 @@ def url_segura(s: str) -> str:
     return s if re.match(r"^https?://", s, re.I) else ""
 
 
+RE_CPF_FORMATADO = re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
+
+
 def limpar_texto(s: str) -> str:
-    return " ".join((s or "").split())
+    """Normaliza espaços e mascara CPF formatado que apareça dentro de um texto livre
+    (alguns nomes de fornecedor e números de documento trazem o CPF no próprio texto)."""
+    return RE_CPF_FORMATADO.sub("***.***.***-**", " ".join((s or "").split()))
 
 
 # --------------------------------------------------------------------------
