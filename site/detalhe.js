@@ -8,6 +8,9 @@
 
   const $ = (s, r = document) => r.querySelector(s);
   const PAGE = 25;
+  // Foto do deputado (opcional). Deixe vazio para mostrar só as iniciais.
+  // Para usar fotos, informe um endereço com {id}, por exemplo "https://exemplo.gov.br/fotos/{id}.jpg".
+  const FOTO_URL = '';
   const FLAGS = [
     [1, 'incompleto', 'Falta alguma informação do lançamento na base oficial.'],
     [2, 'possível duplicidade', 'Há outro lançamento do mesmo deputado, fornecedor, data e valor.'],
@@ -121,6 +124,15 @@
       if (!d.anos.includes(ano)) d.anos.push(ano);
     }
     anosDisp = [...GP.state.data.meta.anos].sort((a, b) => a - b);
+  }
+  function avatar(d, cls) {
+    const nome = d ? d.nome : '';
+    const partes = norm(nome).split(/\s+/).filter((x) => x.length > 2 || /^[a-z]$/.test(x));
+    const ini = ((partes[0] || '?')[0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
+    let h = 0;
+    for (const c of (d ? d.partido : '') || '') h = (h * 31 + c.charCodeAt(0)) % 360;
+    const foto = FOTO_URL && d ? esc(FOTO_URL.replace('{id}', encodeURIComponent(d.id))) : '';
+    return `<span class="avatar ${cls || ''}" style="--h:${h}" aria-hidden="true"><b>${esc(ini)}</b>${foto ? `<img src="${foto}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
   }
   const nomeDep = (id) => (deps.get(String(id)) ? titulo(deps.get(String(id)).nome) : 'Deputado ' + id);
 
@@ -328,6 +340,7 @@
     $('#d-busca').value = titulo(info.nome);
     show($('#d-corpo'), true);
     $('#d-nome').textContent = titulo(info.nome);
+    $('#d-avatar').outerHTML = avatar(info, 'avatar-lg').replace('<span ', '<span id="d-avatar" ');
     $('#d-sub').textContent = `${info.partido} · ${info.uf} · carregando despesas…`;
 
     const anos = ano === 'todos' ? info.anos : [ano];
@@ -515,7 +528,7 @@
         inp.setAttribute('aria-expanded', termos.length ? 'true' : 'false');
         return;
       }
-      lista.innerHTML = sug.map((d, i) => `<li id="sug-${i}" role="option" aria-selected="false" data-i="${i}"><strong>${esc(titulo(d.nome))}</strong> <span>${esc(d.partido)} · ${esc(d.uf)}</span></li>`).join('');
+      lista.innerHTML = sug.map((d, i) => `<li id="sug-${i}" role="option" aria-selected="false" data-i="${i}">${avatar(d, 'avatar-sm')}<span class="sug-t"><strong>${esc(titulo(d.nome))}</strong> <span>${esc(d.partido)} · ${esc(d.uf)}</span></span></li>`).join('');
       show(lista, true);
       inp.setAttribute('aria-expanded', 'true');
       ativo = -1;
