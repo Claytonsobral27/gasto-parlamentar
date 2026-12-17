@@ -214,6 +214,21 @@ def validar(pasta: Path) -> list[str]:
                 err(f"alertas/{ano}: fornecedor com CNPJ inválido {it['j']!r}")
     exige(pasta / "alertas" / "indice.json")
 
+    # Notícias (opcional) ----------------------------------------------------------
+    arq_not = pasta / "noticias.json"
+    if arq_not.exists():
+        try:
+            nj = json.loads(arq_not.read_text(encoding="utf-8"))
+            for it in nj.get("itens", []):
+                if not str(it.get("l", "")).lower().startswith(("http://", "https://")):
+                    err(f"noticias.json: link inválido: {str(it.get('l'))[:60]!r}")
+                if not it.get("t"):
+                    err("noticias.json: notícia sem título")
+            if len(nj.get("itens", [])) > 60:
+                err("noticias.json: itens demais")
+        except ValueError as e:
+            err(f"noticias.json ilegível: {e}")
+
     # Privacidade: nenhum CPF formatado em nenhum arquivo ------------------------
     achou_cpf = 0
     for p in pasta.rglob("*.json"):

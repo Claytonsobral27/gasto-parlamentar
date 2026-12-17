@@ -47,7 +47,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from ceap import alertas as al
-from ceap import fonte, saida
+from ceap import fonte, noticias, saida
 from ceap.normaliza import DOC_CNPJ, LayoutInesperado, ler_lancamentos, reais
 
 FONTE_PUBLICA = "https://www.camara.leg.br/transparencia/gastos-parlamentares"
@@ -74,6 +74,7 @@ class Config:
         self.full_refresh = env.get("FULL_REFRESH") == "1"
         self.force = env.get("FORCE") == "1"
         self.prev_url = env.get("PREV_DADOS_URL", PREV_DADOS_URL_PADRAO).strip()
+        self.noticias = env.get("NOTICIAS", "1") != "0"
         self.dedup = env.get("DEDUP_EXATAS", "1") != "0"
         self.forn_max = int(env.get("FORN_INDEX_MAX", "60000"))
         self.tolerancia = float(env.get("GUARD_TOLERANCIA", "0.02"))
@@ -254,6 +255,12 @@ def gerar(cfg: Config, coletor: Coletor) -> int:
         log.info("[%s] %s arquivos de deputados, %s fatias de fornecedores; alertas detectados: %s",
                  ano, d["arquivos"], f["arquivos"], ", ".join(f"{k}={v}" for k, v in sorted(r.items())) or "nenhum")
     saida.gravar_indice_alertas(tmp, alertas_por_ano)
+    if cfg.noticias:  # nunca derruba a atualização dos gastos
+        try:
+            ant = buscar_json(cfg.prev_url.rsplit("/", 1)[0] + "/noticias.json") if cfg.prev_url else None
+            noticias.gravar(tmp, anterior=ant)
+        except Exception as e:  # noqa: BLE001
+            log.warning("notícias: falha inesperada, seguindo sem elas: %s", e)
     idx = saida.gravar_indice_fornecedores(tmp, acum_forn, anos, cfg.forn_max)
     if idx["corte_minimo"]:
         log.warning("índice de fornecedores limitado a %s de %s empresas (total mínimo R$ %.2f); as demais "
