@@ -53,6 +53,10 @@ class RespostaFalsa:
 
 
 class TestConversoes(unittest.TestCase):
+    def test_cpf_dentro_de_texto_e_mascarado(self):
+        self.assertEqual(nz.limpar_texto("JOAO  SILVA 123.456.789-09 ME"), "JOAO SILVA ***.***.***-** ME")
+        self.assertEqual(nz.limpar_texto("EMPRESA 12.345.678/0001-90"), "EMPRESA 12.345.678/0001-90")
+
     def test_centavos(self):
         casos = {"123.45": 12345, "1.234,56": 123456, "-120.50": -12050, "0": 0, "7": 700, " 10.5 ": 1050,
                  "": None, "abc": None, "NaN": None, "Infinity": None, None: None}
