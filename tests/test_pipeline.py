@@ -413,6 +413,17 @@ class TestNoticias(unittest.TestCase):
         self.assertEqual(it[0]["r"], "Texto longo da noticia")
         self.assertTrue(it[0]["d"].startswith("2026-12-16T15:00:00"))
 
+    def test_imagem_do_item(self):
+        x = (b'<rss xmlns:media="http://search.yahoo.com/mrss/"><channel>'
+             b'<item><title>A</title><link>https://e.gov/a</link><pubDate>Wed, 16 Dec 2026 12:00:00 -0300</pubDate>'
+             b'<enclosure url="http://img.e.gov/a.jpg" type="image/jpeg"/></item>'
+             b'<item><title>B</title><link>https://e.gov/b</link><pubDate>Wed, 16 Dec 2026 12:00:00 -0300</pubDate>'
+             b'<description>&lt;img src="https://img.e.gov/b.png"&gt; texto</description></item>'
+             b'<item><title>C</title><link>https://e.gov/c</link><pubDate>Wed, 16 Dec 2026 12:00:00 -0300</pubDate>'
+             b'<enclosure url="javascript:x" type="image/jpeg"/></item></channel></rss>')
+        it = {i["t"]: i.get("i") for i in nt.interpretar(x, "X")}
+        self.assertEqual(it, {"A": "https://img.e.gov/a.jpg", "B": "https://img.e.gov/b.png", "C": None})
+
     def test_atom(self):
         it = nt.interpretar(ATOM, "Y")
         self.assertEqual(it[0]["l"], "https://exemplo.gov.br/c")

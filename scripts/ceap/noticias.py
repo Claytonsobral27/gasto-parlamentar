@@ -81,6 +81,30 @@ def _link_seguro(u: str) -> str:
     return u if re.match(r"^https?://", u, re.I) else ""
 
 
+def _imagem(el: ET.Element, descricao_html: str) -> str:
+    """Primeira imagem https do item: enclosure/media:content/media:thumbnail ou o primeiro <img> do texto."""
+    achados = []
+    for c in el.iter():
+        t = _tag(c)
+        u = c.get("url") or ""
+        tipo = (c.get("type") or "").lower()
+        medio = (c.get("medium") or "").lower()
+        if t == "enclosure" and u and (tipo.startswith("image/") or re.search(r"\.(jpe?g|png|webp)(\?|$)", u, re.I)):
+            achados.append(u)
+        elif t in ("content", "thumbnail") and u and (t == "thumbnail" or medio == "image" or tipo.startswith("image/")):
+            achados.append(u)
+    m = re.search(r"""<img[^>]+src=["']([^"']+)["']""", html.unescape(descricao_html or ""), re.I)
+    if m:
+        achados.append(m.group(1))
+    for u in achados:
+        u = u.strip()
+        if u.lower().startswith("http://"):
+            u = "https://" + u[7:]
+        if u.lower().startswith("https://") and len(u) <= 500:
+            return u
+    return ""
+
+
 def interpretar(conteudo: bytes, fonte: str) -> list[dict]:
     """RSS 2.0 ou Atom -> lista de itens. Rejeita DOCTYPE/ENTITY (ataques de expansão de entidades)."""
     if re.search(rb"<!(DOCTYPE|ENTITY)", conteudo, re.I):
@@ -103,8 +127,12 @@ def interpretar(conteudo: bytes, fonte: str) -> list[dict]:
         data = _data(campos.get("pubdate") or campos.get("published") or campos.get("updated") or campos.get("date"))
         if not titulo or not link or not data:
             continue
-        itens.append({"t": titulo, "l": link, "f": fonte, "d": data.isoformat(timespec="seconds"),
-                      "r": _resumir(campos.get("description") or campos.get("summary") or "")})
+        bruto = campos.get("description") or campos.get("summary") or ""
+        item = {"t": titulo, "l": link, "f": fonte, "d": data.isoformat(timespec="seconds"), "r": _resumir(bruto)}
+        img = _imagem(el, bruto)
+        if img:
+            item["i"] = img
+        itens.append(item)
     return itens
 
 
