@@ -21,13 +21,20 @@
     <div class="bar-in">
       <a class="brand" href="#/">Gasto parlamentar</a>
       <nav class="tabs" id="tabs" aria-label="Seções do painel">
-        <a href="#/" data-view="panorama" aria-current="page">Panorama</a>
-        <a href="#/detalhe" data-view="detalhe">Detalhamento</a>
-        <a href="#/fornecedores" data-view="fornecedores">Fornecedores</a>
-        <a href="#/alertas" data-view="alertas">Alertas</a>
+        <a href="#/" data-view="panorama" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Panorama</span></a>
+        <a href="#/detalhe" data-view="detalhe"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Detalhamento</span></a>
+        <a href="#/fornecedores" data-view="fornecedores"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M8 11h.01M16 11h.01M12 11h.01"/></svg><span>Fornecedores</span></a>
+        <a href="#/alertas" data-view="alertas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v5M12 18h.01"/></svg><span>Alertas</span></a>
+        <i class="tab-ind" aria-hidden="true"></i>
+        <span class="tab-sep" aria-hidden="true"></span>
+        <a class="tab-news" href="#/noticias" data-view="noticias"><span class="live" aria-hidden="true"></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3"/></svg><span>Notícias</span></a>
       </nav>
-      <a class="tab-news" href="#/noticias" data-view="noticias"><span class="live" aria-hidden="true"></span>Notícias</a>
-      <div class="years" id="anos" role="group" aria-label="Período"></div>
+    </div>
+    <div class="bar-sub" id="bar-sub">
+      <div class="bar-in">
+        <span class="sub-rot">Período</span>
+        <div class="years" id="anos" role="group" aria-label="Período"></div>
+      </div>
     </div>
   </header>
 

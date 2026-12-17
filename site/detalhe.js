@@ -184,6 +184,17 @@
     return { view, params: new URLSearchParams(q || ''), ancora: '' };
   }
 
+  function posicionarIndicador() {
+    const ind = $('.tab-ind');
+    const at = $('#tabs [aria-current="page"]');
+    if (!ind || !at || at.classList.contains('tab-news')) { if (ind) ind.style.opacity = '0'; return; }
+    ind.style.opacity = '1';
+    ind.style.width = at.offsetWidth + 'px';
+    ind.style.transform = `translateX(${at.offsetLeft}px)`;
+  }
+  window.addEventListener('resize', debounce(posicionarIndicador, 100));
+  window.addEventListener('load', posicionarIndicador);
+
   function mostrarView(view) {
     for (const v of VIEWS) {
       const el = $('#view-' + v);
@@ -193,6 +204,7 @@
     document.querySelectorAll('.bar [data-view]').forEach((a) => {
       if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    posicionarIndicador();
     document.title = TITULOS[view] ? TITULOS[view] + ' · ' + titleBase : titleBase;
   }
 
