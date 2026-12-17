@@ -190,7 +190,7 @@
       if (el) el.hidden = v !== view;
     }
     document.body.dataset.view = view;
-    document.querySelectorAll('#tabs a').forEach((a) => {
+    document.querySelectorAll('.bar [data-view]').forEach((a) => {
       if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     document.title = TITULOS[view] ? TITULOS[view] + ' · ' + titleBase : titleBase;
@@ -862,13 +862,18 @@
     else if (off.length) st += ` Fonte(s) fora do ar na última coleta: ${off.join(', ')}.`;
     $('#n-status').textContent = st;
     const itens = d.itens.slice(0, N.shown);
-    $('#n-lista').innerHTML = itens.map((it, i) => `<li class="noticia">
-      <span class="noticia-n" aria-hidden="true">${i + 1}</span>
-      <div class="noticia-c">
-        <p class="noticia-meta"><span class="chip chip-fonte">${esc(it.f)}</span> <time datetime="${esc(it.d)}">${esc(haQuanto(it.d))}</time></p>
-        <h3><a href="${esc(urlOk(it.l))}" target="_blank" rel="noopener noreferrer">${esc(it.t)}<span class="vh"> (abre em nova aba)</span></a></h3>
-        ${it.r ? `<p class="noticia-r">${esc(it.r)}</p>` : ''}
-      </div></li>`).join('');
+    const img = (it, cls) => {
+      const u = urlOk(it.i);
+      return `<span class="n-img ${cls || ''}" data-ini="${esc((it.f || '?').replace(/^Agência /, '')[0])}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+    };
+    const meta = (it) => `<p class="noticia-meta"><span class="chip chip-fonte">${esc(it.f)}</span> <time datetime="${esc(it.d)}">${esc(haQuanto(it.d))}</time></p>`;
+    const link = (it) => `<a href="${esc(urlOk(it.l))}" target="_blank" rel="noopener noreferrer">${esc(it.t)}<span class="vh"> (abre em nova aba)</span></a>`;
+    const corpo = (it) => `<div class="n-corpo">${meta(it)}<h3>${link(it)}</h3>${it.r ? `<p class="noticia-r">${esc(it.r)}</p>` : ''}</div>`;
+    $('#n-lista').innerHTML = itens.map((it, i) => {
+      if (i === 0) return `<li class="noticia n-hero">${img(it)}${corpo(it)}</li>`;
+      if (i <= 3) return `<li class="noticia n-card">${img(it)}${corpo(it)}</li>`;
+      return `<li class="noticia n-row">${corpo(it)}${img(it, 'n-img-sm')}</li>`;
+    }).join('');
     $('#n-count').textContent = `${itens.length} de ${d.itens.length} notícias`;
     show($('#n-mais'), d.itens.length > N.shown);
   }
