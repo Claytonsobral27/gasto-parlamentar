@@ -168,9 +168,9 @@
 
   /* ---------------- roteador ---------------- */
 
-  const VIEWS = ['panorama', 'detalhe', 'fornecedores', 'alertas'];
+  const VIEWS = ['panorama', 'detalhe', 'fornecedores', 'alertas', 'noticias'];
   const TITULOS = {
-    panorama: null, detalhe: 'Detalhamento de despesas', fornecedores: 'Fornecedores', alertas: 'Alertas estatísticos',
+    panorama: null, detalhe: 'Detalhamento de despesas', fornecedores: 'Fornecedores', alertas: 'Alertas estatísticos', noticias: 'Notícias',
   };
   const titleBase = document.title;
   let viewAtual = 'panorama';
@@ -221,9 +221,10 @@
       if (view === 'detalhe') await rotaDetalhe(params);
       else if (view === 'fornecedores') await rotaFornecedores(params);
       else if (view === 'alertas') await rotaAlertas(params);
+      else if (view === 'noticias') await rotaNoticias();
     } catch (e) {
       console.error(e);
-      const alvo = { detalhe: '#d-erro', fornecedores: '#f-erro', alertas: '#a-erro' }[view];
+      const alvo = { detalhe: '#d-erro', fornecedores: '#f-erro', alertas: '#a-erro', noticias: '#n-erro' }[view];
       msgErro(alvo, 'Não foi possível carregar estes dados agora. Tente recarregar a página; se persistir, a atualização diária pode estar em andamento.');
     }
   }
@@ -820,6 +821,58 @@
     $('#a-mais').addEventListener('click', () => { A.shown += 20; renderAlertas(); });
   }
 
+  /* =========================================================
+   *  NOTÍCIAS
+   * ========================================================= */
+
+  const N = { dados: null, shown: 10 };
+
+  function haQuanto(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const min = Math.round((Date.now() - d.getTime()) / 60000);
+    if (min < 1) return 'agora há pouco';
+    if (min < 60) return `há ${min} min`;
+    if (min < 60 * 24) return `há ${Math.round(min / 60)} h`;
+    if (min < 60 * 24 * 7) return `há ${Math.round(min / 1440)} dia(s)`;
+    return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(d);
+  }
+
+  async function rotaNoticias() {
+    if (!N.dados) N.dados = await getJSON('data/noticias.json');
+    msgErro('#n-erro', '');
+    renderNoticias();
+  }
+
+  function renderNoticias() {
+    const d = N.dados;
+    if (!d || !d.itens || !d.itens.length) {
+      $('#n-lista').innerHTML = '';
+      $('#n-count').textContent = '';
+      show($('#n-mais'), false);
+      $('#n-status').textContent = '';
+      msgErro('#n-erro', 'Ainda não há notícias coletadas. Elas aparecem após a próxima atualização automática.');
+      return;
+    }
+    const quando = new Date(d.gerado_em);
+    const fmt = isNaN(quando) ? '' : new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(quando);
+    const off = (d.fontes || []).filter((f) => !f.ok).map((f) => f.nome);
+    let st = `Coletado em ${fmt} (horário de Brasília).`;
+    if (d.desatualizado_desde) st += ' As agências não responderam na última coleta; mostrando as notícias anteriores.';
+    else if (off.length) st += ` Fonte(s) fora do ar na última coleta: ${off.join(', ')}.`;
+    $('#n-status').textContent = st;
+    const itens = d.itens.slice(0, N.shown);
+    $('#n-lista').innerHTML = itens.map((it, i) => `<li class="noticia">
+      <span class="noticia-n" aria-hidden="true">${i + 1}</span>
+      <div class="noticia-c">
+        <p class="noticia-meta"><span class="chip chip-fonte">${esc(it.f)}</span> <time datetime="${esc(it.d)}">${esc(haQuanto(it.d))}</time></p>
+        <h3><a href="${esc(urlOk(it.l))}" target="_blank" rel="noopener noreferrer">${esc(it.t)}<span class="vh"> (abre em nova aba)</span></a></h3>
+        ${it.r ? `<p class="noticia-r">${esc(it.r)}</p>` : ''}
+      </div></li>`).join('');
+    $('#n-count').textContent = `${itens.length} de ${d.itens.length} notícias`;
+    show($('#n-mais'), d.itens.length > N.shown);
+  }
+
   /* ---------------- inicialização ---------------- */
 
   async function iniciar() {
@@ -828,6 +881,7 @@
     ligarDetalhe();
     ligarFornecedores();
     ligarAlertas();
+    $('#n-mais').addEventListener('click', () => { N.shown += 10; renderNoticias(); });
     $('#dlg-fechar').addEventListener('click', () => $('#dlg').close());
     $('#dlg').addEventListener('click', (e) => {
       if (e.target === $('#dlg') || e.target.closest('[data-fecha]')) $('#dlg').close();

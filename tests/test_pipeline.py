@@ -26,6 +26,7 @@ import validate_data  # noqa: E402
 from ceap import alertas as al  # noqa: E402
 from ceap import fonte  # noqa: E402
 from ceap import normaliza as nz  # noqa: E402
+from ceap import noticias as nt  # noqa: E402
 
 ANOS = (2023, 2024, 2025)
 
@@ -191,7 +192,7 @@ class TestPipeline(unittest.TestCase):
     @classmethod
     def config(cls, out: Path, **extra) -> build_data.Config:
         env = {"START_YEAR": str(ANOS[0]), "END_YEAR": str(ANOS[-1]), "CACHE_DIR": str(cls.tmp / "cache"),
-               "OUT_DIR": str(out), "USE_CACHE": "1", "PREV_DADOS_URL": ""}
+               "OUT_DIR": str(out), "USE_CACHE": "1", "PREV_DADOS_URL": "", "NOTICIAS": "0"}
         env.update(extra)
         return build_data.Config(env)
 
@@ -389,7 +390,76 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual(m["lancamento_mais_recente"][:4], "2025")
         for ano in ANOS:
             self.assertEqual(len(m["fontes"][str(ano)]["sha256"]), 64)
-
-
 if __name__ == "__main__":
+    unittest.main()
+
+
+RSS = b"""<?xml version="1.0"?><rss version="2.0"><channel>
+<item><title>Governo anuncia medida</title><link>https://exemplo.gov.br/a</link>
+<description>&lt;p&gt;Texto &lt;b&gt;longo&lt;/b&gt; da noticia&lt;/p&gt;</description><pubDate>Wed, 16 Dec 2026 12:00:00 -0300</pubDate></item>
+<item><title>Link perigoso</title><link>javascript:alert(1)</link><pubDate>Wed, 16 Dec 2026 12:00:00 -0300</pubDate></item>
+<item><title>Sem data</title><link>https://exemplo.gov.br/b</link></item>
+</channel></rss>"""
+ATOM = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Entrada atom</title>
+<link rel="alternate" href="https://exemplo.gov.br/c"/><updated>2026-12-16T10:00:00Z</updated><summary>Resumo</summary></entry></feed>"""
+
+
+class TestNoticias(unittest.TestCase):
+    AGORA = nt.dt.datetime(2026, 12, 17, 12, 0, tzinfo=nt.dt.timezone.utc)
+
+    def test_rss_limpa_html_e_descarta_itens_invalidos(self):
+        it = nt.interpretar(RSS, "X")
+        self.assertEqual([i["t"] for i in it], ["Governo anuncia medida"])
+        self.assertEqual(it[0]["r"], "Texto longo da noticia")
+        self.assertTrue(it[0]["d"].startswith("2026-12-16T15:00:00"))
+
+    def test_atom(self):
+        it = nt.interpretar(ATOM, "Y")
+        self.assertEqual(it[0]["l"], "https://exemplo.gov.br/c")
+
+    def test_recusa_entidades_externas(self):
+        mau = b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "bbbb">]><rss><channel><item><title>&a;</title></item></channel></rss>'
+        with self.assertRaises(ValueError):
+            nt.interpretar(mau, "Z")
+
+    def test_escolher_ordena_deduplica_e_limita_por_fonte(self):
+        def mk(i, f, h):
+            d = (self.AGORA - nt.dt.timedelta(hours=h)).isoformat(timespec="seconds")
+            return {"t": f"Titulo {i}", "l": f"https://e.gov/{i}", "f": f, "d": d, "r": ""}
+        itens = [mk(i, "A", i) for i in range(8)] + [mk(100 + i, "B", 20 + i) for i in range(3)]
+        itens.append({**mk(0, "B", 1), "l": "https://e.gov/0/"})  # mesmo link e mesmo título
+        itens.append(mk(900, "A", 24 * 30))  # velha demais
+        r = nt.escolher(itens, self.AGORA, 4, 10)
+        self.assertEqual(len(r), len({i["l"].rstrip("/") for i in r}))
+        self.assertNotIn("https://e.gov/900", [i["l"] for i in r])
+        self.assertEqual(sum(1 for i in r[:7] if i["f"] == "A"), 4)  # B entra antes dos A excedentes
+        self.assertEqual(r[0]["t"], "Titulo 0")
+
+    def test_fonte_com_erro_nao_derruba_as_outras(self):
+        def fake(url):
+            if "ruim" in url:
+                raise urllib.error.URLError("fora do ar")
+            return RSS
+        cfg = {"fontes": [{"nome": "Ruim", "url": "http://ruim"}, {"nome": "Boa", "url": "http://boa"}]}
+        r = nt.coletar(cfg, self.AGORA, fake)
+        self.assertEqual([s["ok"] for s in r["fontes"]], [False, True])
+        self.assertEqual(len(r["itens"]), 1)
+
+    def test_todas_falham_reaproveita_anterior(self):
+        def fake(url):
+            raise urllib.error.URLError("off")
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        ant = {"gerado_em": "2026-12-16T00:00:00+00:00", "itens": [{"t": "Velha", "l": "https://e.gov/v", "f": "A", "d": "2026-12-15T00:00:00+00:00", "r": ""}]}
+        r = nt.gravar(tmp, {"fontes": [{"nome": "A", "url": "http://x"}]}, ant, fake, self.AGORA)
+        self.assertEqual(r["itens"][0]["t"], "Velha")
+        self.assertEqual(r["desatualizado_desde"], "2026-12-16T00:00:00+00:00")
+        self.assertTrue((tmp / "noticias.json").exists())
+
+    def test_arquivo_de_fontes_valido(self):
+        cfg = nt.carregar_config()
+        self.assertTrue(all(f["url"].startswith("https://") for f in cfg["fontes"]))
+
+
+if __name__ == "__main__":  # pragma: no cover
     unittest.main()

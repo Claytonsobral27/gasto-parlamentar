@@ -25,6 +25,7 @@
         <a href="#/detalhe" data-view="detalhe">Detalhamento</a>
         <a href="#/fornecedores" data-view="fornecedores">Fornecedores</a>
         <a href="#/alertas" data-view="alertas">Alertas</a>
+        <a href="#/noticias" data-view="noticias">Notícias</a>
       </nav>
       <div class="years" id="anos" role="group" aria-label="Período"></div>
     </div>
@@ -401,6 +402,23 @@
           <summary>Como os alertas são calculados</summary>
           <ul id="a-criterios-lista"></ul>
         </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Notícias ============ -->
+  <main id="view-noticias" class="view" hidden>
+    <section class="sec" aria-labelledby="h-not">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="h-not" tabindex="-1">Notícias do governo e da política</h2>
+          <p class="sub">As 10 notícias mais recentes das agências públicas de notícias (Agência Brasil, Agência Câmara e Agência Senado). Atualizado automaticamente várias vezes ao dia.</p>
+        </header>
+        <p class="note" id="n-status" role="status"></p>
+        <p class="erro" id="n-erro" role="alert" hidden></p>
+        <ol class="noticias" id="n-lista"></ol>
+        <div class="table-foot"><span id="n-count"></span><button type="button" class="btn" id="n-mais" hidden>Ver mais notícias</button></div>
+        <p class="note">Mostramos só o título, um resumo curto e o link: o texto completo fica no site da agência de origem. Esta lista é por data de publicação, não por audiência.</p>
       </div>
     </section>
   </main>

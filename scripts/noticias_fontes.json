@@ -1,0 +1,10 @@
+{
+  "comentario": "Fontes de notícias (RSS/Atom) sobre governo e política. Edite à vontade: cada fonte é independente e uma que falhe não derruba as outras. Só o título, um resumo curto e o link para a matéria original são guardados.",
+  "max_por_fonte": 4,
+  "dias_validade": 10,
+  "fontes": [
+    {"nome": "Agência Brasil", "url": "https://agenciabrasil.ebc.com.br/rss/politica/feed.xml"},
+    {"nome": "Agência Câmara", "url": "https://www.camara.leg.br/noticias/rss/ultimas-noticias"},
+    {"nome": "Agência Senado", "url": "https://www12.senado.leg.br/noticias/feed/rss"}
+  ]
+}

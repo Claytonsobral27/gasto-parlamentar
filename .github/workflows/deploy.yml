@@ -5,6 +5,7 @@ on:
     branches: [main]
   schedule:
     - cron: "0 9 * * *" # todos os dias, 09:00 UTC = 06:00 em Brasília (sem horário de verão desde 2019)
+    - cron: "0 0,3,6,12,15,18,21 * * *" # a cada ~3 h: renova as notícias (e reconfere os gastos; a execução é idempotente)
   workflow_dispatch: # execução manual na aba Actions
     inputs:
       full_refresh:

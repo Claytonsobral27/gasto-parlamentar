@@ -13,6 +13,7 @@ Painel interativo (site estático para GitHub Pages) com os gastos da **Cota par
 - **Detalhamento de Despesas**: escolha um deputado e veja cada lançamento (data, tipo, fornecedor, CNPJ, valor bruto e líquido, nº do documento e link do comprovante oficial), com filtros (ano, mês, categoria, fornecedor, faixa de valor), ordenação, paginação e gráficos
 - **Consulta por fornecedor**: busca por nome ou CNPJ, deputados que contrataram, total recebido e lançamentos individuais
 - **Alertas estatísticos**: possíveis duplicidades, valores acima do padrão da categoria, repetições incomuns, lançamentos incompletos e concentração de fornecedores. São indícios estatísticos, **nunca prova de irregularidade**; cada alerta traz o motivo e leva ao lançamento original
+- **Notícias**: as 10 mais recentes sobre governo e política (Agência Brasil, Agência Câmara e Agência Senado), só título, resumo curto e link para a matéria original. As fontes ficam em `scripts/noticias_fontes.json` e podem ser editadas; uma fonte fora do ar não derruba as outras
 - Dados atualizados automaticamente **todos os dias, às 6h de Brasília**, com a data da última atualização bem-sucedida exibida no painel
 
 ## Como funciona
@@ -42,6 +43,7 @@ Em **Actions → Atualizar dados e publicar → Run workflow**. Opções: `full_
 | `manifest.json` | última atualização, fontes e hashes, totais |
 | `despesas/{ano}/{idDeputado}.json` | lançamentos de um deputado (carregado sob demanda) |
 | `fornecedores/indice.json`, `fornecedores/{ano}/{NN}.json` | índice de busca e 64 fatias por CNPJ (só pessoas jurídicas) |
+| `noticias.json` | notícias coletadas (renovadas a cada ~3 h pelo workflow) |
 | `alertas/{ano}.json`, `alertas/indice.json` | alertas estatísticos com o motivo de cada um |
 
 ## Publicar no GitHub Pages
