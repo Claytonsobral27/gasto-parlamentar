@@ -350,7 +350,7 @@
     D.page = 1;
     msgErro('#d-erro', '');
     show($('#d-vazio'), false);
-    $('#d-busca').value = titulo(info.nome);
+    $('#g-busca').value = titulo(info.nome);
     show($('#d-corpo'), true);
     $('#d-nome').textContent = titulo(info.nome);
     $('#d-avatar').outerHTML = avatar(info, 'avatar-lg').replace('<span ', '<span id="d-avatar" ');
@@ -519,7 +519,7 @@
 
   function ligarDetalhe() {
     // combobox
-    const inp = $('#d-busca'), lista = $('#d-sug');
+    const inp = $('#g-busca'), lista = $('#g-sug');
     let sug = [], ativo = -1;
     const fechar = () => { show(lista, false); inp.setAttribute('aria-expanded', 'false'); ativo = -1; inp.removeAttribute('aria-activedescendant'); };
     const marcar = () => {
@@ -896,6 +896,16 @@
     U = GP.util;
     montarDeputados();
     ligarDetalhe();
+    const gb = $('#g-busca');
+    gb.disabled = false;
+    gb.placeholder = 'Buscar deputado…';
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
+      e.preventDefault();
+      gb.focus();
+      gb.select();
+    });
     ligarFornecedores();
     ligarAlertas();
     $('#n-mais').addEventListener('click', () => { N.shown += 10; renderNoticias(); });
