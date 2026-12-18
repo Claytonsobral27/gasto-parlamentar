@@ -168,9 +168,9 @@
 
   /* ---------------- roteador ---------------- */
 
-  const VIEWS = ['panorama', 'detalhe', 'fornecedores', 'alertas', 'noticias'];
+  const VIEWS = ['panorama', 'detalhe', 'comparar', 'fornecedores', 'alertas', 'noticias'];
   const TITULOS = {
-    panorama: null, detalhe: 'Detalhamento de despesas', fornecedores: 'Fornecedores', alertas: 'Alertas estatísticos', noticias: 'Notícias',
+    panorama: null, detalhe: 'Detalhamento de despesas', fornecedores: 'Fornecedores', alertas: 'Alertas estatísticos', noticias: 'Notícias', comparar: 'Comparar deputados',
   };
   const titleBase = document.title;
   let viewAtual = 'panorama';
@@ -234,9 +234,10 @@
       else if (view === 'fornecedores') await rotaFornecedores(params);
       else if (view === 'alertas') await rotaAlertas(params);
       else if (view === 'noticias') await rotaNoticias();
+      else if (view === 'comparar') await rotaComparar(params);
     } catch (e) {
       console.error(e);
-      const alvo = { detalhe: '#d-erro', fornecedores: '#f-erro', alertas: '#a-erro', noticias: '#n-erro' }[view];
+      const alvo = { detalhe: '#d-erro', fornecedores: '#f-erro', alertas: '#a-erro', noticias: '#n-erro', comparar: '#c-erro' }[view];
       msgErro(alvo, 'Não foi possível carregar estes dados agora. Tente recarregar a página; se persistir, a atualização diária pode estar em andamento.');
     }
   }
@@ -351,6 +352,7 @@
     msgErro('#d-erro', '');
     show($('#d-vazio'), false);
     $('#g-busca').value = titulo(info.nome);
+    $('#d-comparar').href = '#/comparar' + qs({ deps: dep, ano: ano === 'todos' ? '' : ano });
     show($('#d-corpo'), true);
     $('#d-nome').textContent = titulo(info.nome);
     $('#d-avatar').outerHTML = avatar(info, 'avatar-lg').replace('<span ', '<span id="d-avatar" ');
@@ -890,6 +892,223 @@
     show($('#n-mais'), d.itens.length > N.shown);
   }
 
+  /* =========================================================
+   *  COMPARAR DEPUTADOS
+   * ========================================================= */
+
+  const CORES = ['#2f7fb5', '#e08a00', '#7a5cc9', '#1f9d7a'];
+  const MAXC = 4;
+  const C = { ids: [], ano: null, dados: new Map(), sig: '' };
+
+  function comboGenerico(inp, lista, onPick, excluir) {
+    let sug = [], ativo = -1;
+    const fechar = () => { show(lista, false); inp.setAttribute('aria-expanded', 'false'); ativo = -1; inp.removeAttribute('aria-activedescendant'); };
+    const marcar = () => {
+      lista.querySelectorAll('li').forEach((li, i) => li.setAttribute('aria-selected', i === ativo ? 'true' : 'false'));
+      if (ativo >= 0) inp.setAttribute('aria-activedescendant', lista.id + '-' + ativo);
+    };
+    const escolher = (d) => { fechar(); inp.value = ''; onPick(d); };
+    const abrir = () => {
+      const termos = norm(inp.value.trim()).split(/\s+/).filter(Boolean);
+      const fora = new Set(excluir());
+      sug = [...deps.values()].filter((d) => !fora.has(d.id) && termos.length && termos.every((t) => (norm(d.nome) + ' ' + norm(d.partido) + ' ' + norm(d.uf)).includes(t)))
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, 12);
+      if (!sug.length) {
+        lista.innerHTML = termos.length ? '<li class="sem" role="option" aria-disabled="true">Nenhum deputado encontrado</li>' : '';
+        show(lista, !!termos.length);
+        inp.setAttribute('aria-expanded', termos.length ? 'true' : 'false');
+        return;
+      }
+      lista.innerHTML = sug.map((d, i) => `<li id="${lista.id}-${i}" role="option" aria-selected="false" data-i="${i}">${avatar(d, 'avatar-sm')}<span class="sug-t"><strong>${esc(titulo(d.nome))}</strong> <span>${esc(d.partido)} · ${esc(d.uf)}</span></span></li>`).join('');
+      show(lista, true);
+      inp.setAttribute('aria-expanded', 'true');
+      ativo = -1;
+    };
+    inp.addEventListener('input', abrir);
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (lista.hidden) abrir(); ativo = Math.min(sug.length - 1, ativo + 1); marcar(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); ativo = Math.max(0, ativo - 1); marcar(); }
+      else if (e.key === 'Enter') { if (sug.length && !lista.hidden) { e.preventDefault(); escolher(sug[ativo >= 0 ? ativo : 0]); } }
+      else if (e.key === 'Escape') fechar();
+    });
+    lista.addEventListener('mousedown', (e) => {
+      const li = e.target.closest('li[data-i]');
+      if (li) { e.preventDefault(); escolher(sug[Number(li.dataset.i)]); }
+    });
+    inp.addEventListener('blur', () => setTimeout(fechar, 120));
+  }
+
+  const linkComparar = (ids, ano) => '#/comparar' + qs({ deps: ids.join(','), ano: ano === 'todos' ? 'todos' : ano });
+
+  async function rotaComparar(params) {
+    const ids = [...new Set((params.get('deps') || '').split(',').filter((x) => deps.has(x)))].slice(0, MAXC);
+    let ano = params.get('ano');
+    ano = ano === 'todos' ? 'todos' : anosDisp.includes(Number(ano)) ? Number(ano) : Math.max(...anosDisp);
+    const sel = $('#c-ano');
+    if (!sel.options.length) sel.innerHTML = '<option value="todos">Todos os anos</option>' + anosDisp.slice().sort((a, b) => b - a).map((a) => `<option value="${a}">${a}</option>`).join('');
+    sel.value = String(ano);
+    C.ids = ids; C.ano = ano;
+    renderSelecionados();
+    msgErro('#c-erro', '');
+    show($('#c-vazio'), ids.length === 0);
+    show($('#c-corpo'), ids.length > 0);
+    if (!ids.length) return;
+    const sig = ids.join(',') + '|' + ano;
+    C.sig = sig;
+    // carrega só o que falta
+    const tarefas = [];
+    for (const id of ids) {
+      const info = deps.get(id);
+      const anos = (ano === 'todos' ? info.anos : info.anos.filter((a) => a === ano));
+      for (const a of anos) {
+        const k = `${id}|${a}`;
+        if (!C.dados.has(k)) tarefas.push(getJSON(`data/despesas/${a}/${id}.json`).then((f) => C.dados.set(k, f)));
+      }
+    }
+    await Promise.all(tarefas);
+    if (C.sig !== sig) return;
+    renderComparacao();
+  }
+
+  function renderSelecionados() {
+    $('#c-sel').innerHTML = C.ids.map((id, i) => {
+      const d = deps.get(id);
+      return `<li class="cmp-chip" style="--cor:${CORES[i]}">${avatar(d, 'avatar-sm')}<span><strong>${esc(titulo(d.nome))}</strong><small>${esc(d.partido)} · ${esc(d.uf)}</small></span>
+        <button type="button" data-rm="${esc(id)}" aria-label="Remover ${esc(titulo(d.nome))} da comparação">×</button></li>`;
+    }).join('');
+    $('#c-sel').querySelectorAll('button[data-rm]').forEach((b) => b.addEventListener('click', () => {
+      location.hash = linkComparar(C.ids.filter((x) => x !== b.dataset.rm), C.ano);
+    }));
+  }
+
+  function metricas(id) {
+    const info = deps.get(id);
+    const anos = C.ano === 'todos' ? info.anos : info.anos.filter((a) => a === C.ano);
+    const rows = [];
+    for (const a of anos) {
+      const f = C.dados.get(`${id}|${a}`);
+      if (!f) continue;
+      for (const r of f.r) rows.push({ ano: a, mes: r[1], cat: f.cats[r[2]] || 'Sem categoria', vl: r[5] });
+    }
+    const v = rows.filter((r) => r.vl != null);
+    const total = v.reduce((s, r) => s + r.vl, 0);
+    const cats = new Map(), mensal = new Map();
+    let maior = 0;
+    for (const r of v) {
+      cats.set(r.cat, (cats.get(r.cat) || 0) + r.vl);
+      if (r.mes) mensal.set(r.ano * 100 + r.mes, (mensal.get(r.ano * 100 + r.mes) || 0) + r.vl);
+      if (r.vl > maior) maior = r.vl;
+    }
+    return { id, info, n: rows.length, total, media: v.length ? total / v.length : 0, maior, cats, mensal, temDados: rows.length > 0 };
+  }
+
+  function referencias() {
+    // totais por deputado no período, a partir do dados.json (já carregado)
+    const tot = new Map();
+    for (const [ano, id, , , , total] of GP.state.data.deputados) {
+      if (C.ano !== 'todos' && ano !== C.ano) continue;
+      tot.set(String(id), (tot.get(String(id)) || 0) + total);
+    }
+    const lista = [...tot.entries()].sort((a, b) => b[1] - a[1]);
+    const pos = new Map(lista.map(([id], i) => [id, i + 1]));
+    const media = (ids) => (ids.length ? ids.reduce((s, id) => s + tot.get(id), 0) / ids.length : null);
+    const todos = [...tot.keys()];
+    return {
+      n: lista.length, pos, mediaCamara: media(todos),
+      mediaPartido: (p) => media(todos.filter((id) => deps.get(id) && deps.get(id).partido === p)),
+      mediaUF: (u) => media(todos.filter((id) => deps.get(id) && deps.get(id).uf === u)),
+      tot,
+    };
+  }
+
+  function pctTxt(v, ref, rotulo) {
+    if (!ref) return '';
+    const p = Math.round((v / ref - 1) * 100);
+    if (Math.abs(p) < 1) return `<span class="ref">na média ${rotulo}</span>`;
+    return `<span class="ref ${p > 0 ? 'acima' : 'abaixo'}">${Math.abs(p)}% ${p > 0 ? 'acima' : 'abaixo'} da média ${rotulo}</span>`;
+  }
+
+  function renderComparacao() {
+    const ref = referencias();
+    const ms = C.ids.map(metricas);
+    const escopo = C.ano === 'todos' ? 'todos os anos' : String(C.ano);
+    $('#c-cards').innerHTML = ms.map((m, i) => {
+      const d = m.info;
+      const totalRef = ref.tot.get(m.id);
+      const corpo = m.temDados ? `
+        <p class="cmp-total">${esc(money(m.total))}</p>
+        <p class="cmp-pos">${ref.pos.get(m.id) ? `${ref.pos.get(m.id)}º de ${U.NUM.format(ref.n)} em gasto (${esc(escopo)})` : 'sem posição no período'}</p>
+        <p class="cmp-refs">${pctTxt(totalRef, ref.mediaCamara, 'da Câmara')}${pctTxt(totalRef, ref.mediaPartido(d.partido), 'do partido')}${pctTxt(totalRef, ref.mediaUF(d.uf), 'do estado')}</p>
+        <dl class="cmp-mini"><div><dt>Lançamentos</dt><dd>${U.NUM.format(m.n)}</dd></div><div><dt>Média por lançamento</dt><dd>${esc(money(m.media))}</dd></div><div><dt>Maior lançamento</dt><dd>${esc(money(m.maior))}</dd></div></dl>`
+        : `<p class="vazio">Sem despesas registradas em ${esc(escopo)}.</p>`;
+      return `<article class="cmp-card" style="--cor:${CORES[i]}">
+        <header>${avatar(d, 'avatar-md')}<div><h3>${esc(titulo(d.nome))}</h3><p>${esc(d.partido)} · ${esc(d.uf)}</p></div></header>${corpo}
+        <p><a class="lnk" href="${esc(linkDetalhe(d.id, C.ano))}">Ver todos os lançamentos</a></p></article>`;
+    }).join('');
+    $('#c-cards').style.setProperty('--n', ms.length);
+    renderTabelaCategorias(ms);
+    renderGraficosComparacao(ms);
+  }
+
+  function categoriasUniao(ms, limite) {
+    const soma = new Map();
+    for (const m of ms) for (const [c, v] of m.cats) soma.set(c, (soma.get(c) || 0) + v);
+    return [...soma.entries()].sort((a, b) => b[1] - a[1]).slice(0, limite).map(([c]) => c);
+  }
+
+  function renderTabelaCategorias(ms) {
+    const cats = categoriasUniao(ms, 12);
+    $('#t-cmp thead').innerHTML = '<tr><th scope="col">Categoria</th>' + ms.map((m, i) => `<th scope="col" class="num"><span class="dot" style="background:${CORES[i]}"></span>${esc(titulo(m.info.nome))}</th>`).join('') + '</tr>';
+    const linha = (rot, vals, cls) => {
+      const mx = Math.max(...vals.map((v) => v || 0));
+      return `<tr${cls ? ` class="${cls}"` : ''}><th scope="row" data-l="Categoria">${esc(rot)}</th>${vals.map((v, i) => `<td class="num${v && v === mx && ms.length > 1 ? ' max' : ''}" data-l="${esc(titulo(ms[i].info.nome))}">${v ? esc(money(v)) : '—'}</td>`).join('')}</tr>`;
+    };
+    $('#t-cmp tbody').innerHTML = cats.map((c) => linha(titulo(c), ms.map((m) => m.cats.get(c) || 0))).join('') + linha('Total', ms.map((m) => m.total), 'tot');
+  }
+
+  function renderGraficosComparacao(ms) {
+    if (typeof Chart === 'undefined') return;
+    const eixoY = { y: U.scaleBase({ ticks: { color: U.css('--muted'), callback: (v) => U.BRL_C.format(v) } }) };
+    const tip = (fmt) => ({ ...U.tooltipBase(), callbacks: { label: fmt } });
+    const leg = { position: 'bottom', labels: { color: U.css('--muted'), usePointStyle: true, boxWidth: 8 } };
+    // total por ano (dados.json)
+    const anos = anosDisp;
+    const porAno = (id, a) => GP.state.data.deputados.filter((r) => String(r[1]) === id && r[0] === a).reduce((s, r) => s + r[5], 0);
+    U.draw('c-c-ano', {
+      type: 'bar',
+      data: { labels: anos.map(String), datasets: ms.map((m, i) => ({ label: titulo(m.info.nome), data: anos.map((a) => porAno(m.id, a) || null), backgroundColor: CORES[i], borderRadius: 3 })) },
+      options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: leg, tooltip: tip((c) => ` ${c.dataset.label}: ${money(c.parsed.y)}`) },
+        scales: { x: { grid: { display: false }, border: { display: false }, ticks: { color: U.css('--muted') } }, ...eixoY } },
+    });
+    // mensal
+    const chaves = [...new Set(ms.flatMap((m) => [...m.mensal.keys()]))].sort((a, b) => a - b);
+    U.draw('c-c-mes', {
+      type: 'line',
+      data: { labels: chaves.map((k) => `${U.MESES[(k % 100) - 1]}/${String(Math.floor(k / 100)).slice(2)}`),
+        datasets: ms.map((m, i) => ({ label: titulo(m.info.nome), data: chaves.map((k) => m.mensal.get(k) ?? null), borderColor: CORES[i], backgroundColor: CORES[i], borderWidth: 2.5, pointRadius: chaves.length > 24 ? 0 : 3, tension: 0.25, spanGaps: true })) },
+      options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: leg, tooltip: tip((c) => ` ${c.dataset.label}: ${money(c.parsed.y)}`) },
+        scales: { x: { grid: { display: false }, border: { display: false }, ticks: { color: U.css('--muted'), maxRotation: 0, autoSkip: true } }, ...eixoY } },
+    });
+    // categorias
+    const cats = categoriasUniao(ms, 8);
+    $('#c-box-cat').style.height = Math.max(220, cats.length * (ms.length * 15 + 18) + 70) + 'px';
+    U.draw('c-c-cat', {
+      type: 'bar',
+      data: { labels: cats.map((c) => titulo(c).slice(0, 34)), datasets: ms.map((m, i) => ({ label: titulo(m.info.nome), data: cats.map((c) => m.cats.get(c) || 0), backgroundColor: CORES[i], borderRadius: 3 })) },
+      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: leg, tooltip: tip((c) => ` ${c.dataset.label}: ${money(c.parsed.x)}`) },
+        scales: { x: U.scaleBase({ ticks: { color: U.css('--muted'), callback: (v) => U.BRL_C.format(v) } }), y: { grid: { display: false }, border: { display: false }, ticks: { color: U.css('--muted') } } } },
+    });
+  }
+
+  function ligarComparar() {
+    comboGenerico($('#c-busca'), $('#c-sug'), (d) => {
+      if (C.ids.length >= MAXC) { msgErro('#c-erro', `Você pode comparar até ${MAXC} deputados ao mesmo tempo. Remova um para adicionar outro.`); return; }
+      location.hash = linkComparar([...C.ids, d.id], C.ano || Math.max(...anosDisp));
+    }, () => C.ids);
+    $('#c-ano').addEventListener('change', (e) => { location.hash = linkComparar(C.ids, e.target.value === 'todos' ? 'todos' : Number(e.target.value)); });
+    $('#c-limpar').addEventListener('click', () => { location.hash = '#/comparar' + qs({ ano: C.ano === 'todos' ? 'todos' : C.ano }); });
+  }
+
   /* ---------------- inicialização ---------------- */
 
   async function iniciar() {
@@ -908,6 +1127,8 @@
     });
     ligarFornecedores();
     ligarAlertas();
+    ligarComparar();
+    document.querySelectorAll('#tabs a').forEach((a) => { a.title = a.textContent.trim(); });
     $('#n-mais').addEventListener('click', () => { N.shown += 10; renderNoticias(); });
     $('#dlg-fechar').addEventListener('click', () => $('#dlg').close());
     $('#dlg').addEventListener('click', (e) => {
@@ -917,6 +1138,7 @@
     window.addEventListener('gp:theme', () => {
       if (viewAtual === 'detalhe' && D.dep) renderGraficosDetalhe(D.view);
       else if (viewAtual === 'fornecedores' && F.dados) renderFornecedor();
+      else if (viewAtual === 'comparar' && C.ids.length && C.sig) renderComparacao();
     });
     try { manifest = await getJSON('data/manifest.json'); } catch (e) { manifest = null; }
     preencherAtualizacao();

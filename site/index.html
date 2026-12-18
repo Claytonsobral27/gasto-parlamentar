@@ -30,6 +30,7 @@
       <nav class="tabs" id="tabs" aria-label="Seções do painel">
         <a href="#/" data-view="panorama" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Panorama</span></a>
         <a href="#/detalhe" data-view="detalhe"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Detalhamento</span></a>
+        <a href="#/comparar" data-view="comparar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M3 9l5-5 5 5M16 20V4M11 15l5 5 5-5"/></svg><span>Comparar</span></a>
         <a href="#/fornecedores" data-view="fornecedores"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M8 11h.01M16 11h.01M12 11h.01"/></svg><span>Fornecedores</span></a>
         <a href="#/alertas" data-view="alertas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v5M12 18h.01"/></svg><span>Alertas</span></a>
         <i class="tab-ind" aria-hidden="true"></i>
@@ -275,6 +276,7 @@
             <div>
               <h3 id="d-nome"></h3>
               <p class="chips-line" id="d-sub"></p>
+              <p class="ent-acoes"><a class="btn btn-sm" id="d-comparar" href="#/comparar">Comparar com outros deputados</a></p>
             </div>
           </div>
           <dl class="kpis" id="d-kpis"></dl>
@@ -336,6 +338,48 @@
             <span class="pager" id="d-pager"></span>
           </div>
           <p class="note">Valores em reais nominais. "Valor líquido" já desconta glosas. Os rótulos de alerta são indícios estatísticos e não indicam, por si só, qualquer irregularidade.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Comparar deputados ============ -->
+  <main id="view-comparar" class="view" hidden>
+    <section class="sec" aria-labelledby="h-cmp">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="h-cmp" tabindex="-1">Comparar deputados</h2>
+          <p class="sub">Escolha de 2 a 4 deputados e veja lado a lado quanto cada um gastou, em quê, e como isso se compara com a média da Câmara, do partido e do estado.</p>
+        </header>
+        <div class="cmp-ctl">
+          <div class="combo cmp-add">
+            <label for="c-busca">Adicionar deputado</label>
+            <input type="search" id="c-busca" placeholder="Digite o nome" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="c-sug" aria-autocomplete="list">
+            <ul id="c-sug" class="combo-list" role="listbox" aria-label="Deputados encontrados" hidden></ul>
+          </div>
+          <label class="fld cmp-ano"><span>Período</span><select id="c-ano"></select></label>
+          <button type="button" class="btn btn-sm" id="c-limpar">Limpar seleção</button>
+        </div>
+        <ul class="cmp-sel" id="c-sel" aria-label="Deputados selecionados"></ul>
+        <p class="erro" id="c-erro" role="alert" hidden></p>
+        <p class="vazio" id="c-vazio">Nenhum deputado escolhido ainda. Use o campo acima para começar.</p>
+        <div id="c-corpo" hidden>
+          <div class="cmp-cards" id="c-cards"></div>
+          <div class="cols">
+            <div>
+              <h3 class="mini">Total por ano</h3>
+              <div class="chart h-300"><canvas id="c-c-ano" role="img" aria-label="Gráfico do total gasto por ano, por deputado"></canvas></div>
+            </div>
+            <div>
+              <h3 class="mini">Gasto mês a mês</h3>
+              <div class="chart h-300"><canvas id="c-c-mes" role="img" aria-label="Gráfico do gasto mensal por deputado"></canvas></div>
+            </div>
+          </div>
+          <h3 class="mini">Principais categorias</h3>
+          <div class="chart" id="c-box-cat"><canvas id="c-c-cat" role="img" aria-label="Gráfico das principais categorias de despesa por deputado"></canvas></div>
+          <h3 class="mini">Categorias lado a lado</h3>
+          <div class="table-wrap"><table class="rt" id="t-cmp"><thead></thead><tbody></tbody></table></div>
+          <p class="note">Leia com cuidado: a cota parlamentar varia conforme o estado do deputado, e há deputados que exerceram o mandato só por parte do período (suplentes, por exemplo). Por isso, gastar mais ou menos que outro deputado não indica, por si só, nenhum problema. Valores em reais nominais.</p>
         </div>
       </div>
     </section>
