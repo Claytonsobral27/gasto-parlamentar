@@ -638,3 +638,57 @@ body:not([data-view="panorama"]) .bar-sub { display: none; }
 }
 .combo-list li .avatar { color: #fff; margin: 0; }
 .combo-list li .avatar b { color: #fff; }
+
+/* ===================== comparar deputados ===================== */
+.avatar-md { width: 52px; height: 52px; font-size: 1.1rem; }
+.ent-acoes { margin: 10px 0 0; }
+.cmp-ctl { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-top: 8px; }
+.cmp-ctl .combo { flex: 1 1 280px; max-width: 460px; margin: 0; }
+.cmp-ano { flex: 0 0 180px; }
+.cmp-sel { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.cmp-chip { display: inline-flex; align-items: center; gap: 10px; padding: 6px 8px 6px 8px; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--cor); border-radius: 999px; box-shadow: var(--shadow-sm); }
+.cmp-chip > span { display: grid; line-height: 1.15; }
+.cmp-chip small { color: var(--muted); font-size: 0.75rem; }
+.cmp-chip button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--accent-soft); color: var(--ink); font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.cmp-chip button:hover { background: var(--hot); color: #fff; }
+.cmp-cards { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.cmp-card { background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--cor); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 16px 18px 18px; min-width: 0; }
+.cmp-card header { display: flex; align-items: center; gap: 12px; }
+.cmp-card h3 { margin: 0; font-family: var(--display); font-size: 1.1rem; line-height: 1.15; }
+.cmp-card header p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+.cmp-total { margin: 14px 0 0; font-family: var(--display); font-size: clamp(1.4rem, 2.6vw, 1.9rem); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cmp-pos { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+.cmp-refs { margin: 10px 0 0; display: grid; gap: 4px; }
+.ref { font-size: 0.82rem; padding-left: 14px; position: relative; color: var(--muted); }
+.ref::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.ref.acima::before { background: var(--hot); }
+.ref.abaixo::before { background: #1f9d7a; }
+.cmp-mini { margin: 14px 0 6px; display: grid; gap: 6px; }
+.cmp-mini > div { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 6px; font-size: 0.88rem; }
+.cmp-mini dt { color: var(--muted); }
+.cmp-mini dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+#t-cmp .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+#t-cmp td.max { font-weight: 700; color: var(--accent); }
+#t-cmp tr.tot th, #t-cmp tr.tot td { border-top: 2px solid var(--line); font-weight: 700; }
+#t-cmp tbody th { text-align: left; font-weight: 500; }
+#view-comparar .cols { margin-top: 28px; }
+@media (max-width: 900px) { .cmp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .cmp-cards { grid-template-columns: minmax(0, 1fr); } .cmp-ano { flex-basis: 100%; } }
+
+
+/* barra inferior do celular com 6 itens */
+@media (max-width: 700px) {
+  .bar .tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .bar .tabs > a:nth-of-type(1) { order: 1; } .bar .tabs > a:nth-of-type(2) { order: 2; }
+  .bar .tabs > a:nth-of-type(3) { order: 3; } .bar .tabs > a:nth-of-type(4) { order: 5; }
+  .bar .tabs > a:nth-of-type(5) { order: 6; }
+  .bar .tab-news { order: 4; width: 56px; height: 56px; margin-top: -22px; }
+  .bar .tabs a:not(.tab-news) { font-size: 0.62rem; padding: 8px 0 4px; }
+}
+/* menu compacto: só a aba ativa mostra o nome */
+@media (max-width: 1640px) { .chip-up { display: none !important; } }
+@media (max-width: 1640px) and (min-width: 861px) {
+  .bar .tabs a:not(.tab-news):not([aria-current="page"]) span { display: none; }
+  .bar .tabs a:not(.tab-news) { padding: 0 13px; }
+  .bar .tabs a[aria-current="page"]:not(.tab-news) span { display: inline; }
+}
