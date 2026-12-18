@@ -20,6 +20,13 @@
   <header class="bar" id="topo">
     <div class="bar-in">
       <a class="brand" href="#/">Gasto parlamentar</a>
+      <div class="busca" role="search">
+        <label class="vh" for="g-busca">Buscar deputado</label>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="g-busca" placeholder="Carregando deputados…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="g-sug" aria-autocomplete="list" disabled>
+        <kbd aria-hidden="true">/</kbd>
+        <ul id="g-sug" class="combo-list" role="listbox" aria-label="Deputados encontrados" hidden></ul>
+      </div>
       <nav class="tabs" id="tabs" aria-label="Seções do painel">
         <a href="#/" data-view="panorama" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Panorama</span></a>
         <a href="#/detalhe" data-view="detalhe"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Detalhamento</span></a>
@@ -258,14 +265,9 @@
           <p class="sub">Escolha um deputado para ver, lançamento a lançamento, o que foi pago com a cota parlamentar. Os dados vêm dos arquivos oficiais da Câmara; o comprovante aparece quando a Câmara o disponibiliza.</p>
         </header>
 
-        <div class="combo">
-          <label for="d-busca">Deputado</label>
-          <input type="search" id="d-busca" placeholder="Digite o nome do deputado" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="d-sug" aria-autocomplete="list">
-          <ul id="d-sug" class="combo-list" role="listbox" aria-label="Deputados encontrados" hidden></ul>
-        </div>
 
         <p class="erro" id="d-erro" role="alert" hidden></p>
-        <p class="vazio" id="d-vazio">Nenhum deputado selecionado. Digite um nome acima ou use "Ver despesas" na tabela do Panorama.</p>
+        <p class="vazio" id="d-vazio">Nenhum deputado selecionado. Use a busca no topo da página ou o botão "Ver despesas" na tabela do Panorama.</p>
 
         <div id="d-corpo" hidden>
           <div class="ent-head ent-pessoa">
