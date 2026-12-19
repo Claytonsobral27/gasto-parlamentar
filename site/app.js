@@ -270,6 +270,38 @@
 
   /* ---------------- O que os dados mostram ---------------- */
 
+  function avatarHtml(nome, partido, cls) {
+    const partes = norm(nome).split(/\s+/).filter((x) => x.length > 2);
+    const ini = ((partes[0] || '?')[0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
+    let h = 0;
+    for (const c of partido || '') h = (h * 31 + c.charCodeAt(0)) % 360;
+    return `<span class="avatar ${cls}" style="--h:${h}" aria-hidden="true"><b>${esc(ini)}</b></span>`;
+  }
+
+  function renderTop() {
+    const deps = depsAgg().sort((a, b) => b.total - a.total).slice(0, 10);
+    const ano = state.year === 'todos' ? 'todos' : state.year;
+    const el = $('#top');
+    if (!deps.length) { el.hidden = true; return; }
+    el.hidden = false;
+    $('#sub-top').textContent = `Os ${deps.length} deputados com maior gasto da cota parlamentar ${periodoTexto()}.`;
+    const href = (d) => `#/detalhe?dep=${d.id}&ano=${ano}`;
+    $('#podio').innerHTML = deps.slice(0, 3).map((d, i) => `<li class="pod pod-${i + 1}">
+      <span class="pod-n" aria-label="${i + 1}º lugar">${i + 1}º</span>
+      ${avatarHtml(d.nome, d.partido, 'avatar-lg')}
+      <h3><a href="${href(d)}">${esc(titleCase(d.nome))}</a></h3>
+      <p class="pod-sub">${esc(d.partido)} · ${esc(d.uf)}</p>
+      <p class="pod-v">${BRL.format(d.total)}</p></li>`).join('');
+    const max = (deps[3] || deps[0]).total || 1; // barras da lista escaladas pelo 4º, para ficarem legíveis
+    $('#rank').start = 4;
+    $('#rank').innerHTML = deps.slice(3).map((d) => `<li class="rk">
+      ${avatarHtml(d.nome, d.partido, 'avatar-sm')}
+      <span class="rk-t"><a href="${href(d)}">${esc(titleCase(d.nome))}</a><small>${esc(d.partido)} · ${esc(d.uf)}</small></span>
+      <span class="rk-bar" aria-hidden="true"><i style="width:${Math.max(2, (d.total / max) * 100).toFixed(1)}%"></i></span>
+      <span class="rk-v">${BRL.format(d.total)}</span></li>`).join('');
+    $('#top-comparar').href = `#/comparar?deps=${deps.slice(0, 3).map((d) => d.id).join(',')}&ano=${ano}`;
+  }
+
   function renderInsights() {
     const deps = depsAgg();
     const sortedAsc = deps.map((d) => d.total).sort((a, b) => a - b);
@@ -627,6 +659,7 @@
     renderAnos();
     renderStats();
     renderHemi();
+    renderTop();
     renderInsights();
     renderEvolucao();
     renderHeat();

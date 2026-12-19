@@ -692,3 +692,42 @@ body:not([data-view="panorama"]) .bar-sub { display: none; }
   .bar .tabs a:not(.tab-news) { padding: 0 13px; }
   .bar .tabs a[aria-current="page"]:not(.tab-news) span { display: inline; }
 }
+
+/* ===================== quem mais usou a cota ===================== */
+.podio { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; }
+.pod { position: relative; text-align: center; padding: 22px 14px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s; }
+.pod:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.pod-1 { order: 2; padding-top: 34px; padding-bottom: 28px; border-color: #e6b75a; background: linear-gradient(180deg, rgba(255, 181, 71, 0.16), var(--surface) 60%); }
+.pod-2 { order: 1; }
+.pod-3 { order: 3; }
+.pod-n { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); min-width: 40px; padding: 3px 12px; border-radius: 999px; font-family: var(--display); font-weight: 800; font-size: 0.95rem; color: #1a1204; background: linear-gradient(135deg, #ffe0a1, #f0a93a); box-shadow: 0 3px 10px rgba(240, 169, 58, 0.45); }
+.pod-2 .pod-n { background: linear-gradient(135deg, #f1f4f8, #b8c4d2); box-shadow: 0 3px 10px rgba(120, 140, 165, 0.4); }
+.pod-3 .pod-n { background: linear-gradient(135deg, #f2cfae, #c98a55); box-shadow: 0 3px 10px rgba(201, 138, 85, 0.4); }
+.pod .avatar { margin: 0 auto 10px; }
+.pod h3 { margin: 0; font-family: var(--display); font-size: 1.05rem; line-height: 1.2; }
+.pod h3 a { color: var(--ink); text-decoration: none; }
+.pod h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.pod h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pod-sub { margin: 3px 0 0; color: var(--muted); font-size: 0.85rem; }
+.pod-v { margin: 10px 0 0; font-family: var(--display); font-size: clamp(1.15rem, 2.4vw, 1.55rem); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.pod-1 .pod-v { font-size: clamp(1.3rem, 2.8vw, 1.8rem); color: var(--hot); }
+.rank { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; counter-reset: rk 3; }
+.rk { counter-increment: rk; display: grid; grid-template-columns: 2rem 36px minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 12px; border-radius: 12px; transition: background 0.15s; }
+.rk::before { content: counter(rk); font-family: var(--display); font-weight: 800; color: var(--muted); text-align: right; }
+.rk:hover { background: var(--accent-soft); }
+.rk-t { display: grid; line-height: 1.2; min-width: 0; }
+.rk-t a { color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.rk-t a:hover { text-decoration: underline; }
+.rk-t small { color: var(--muted); font-size: 0.78rem; }
+.rk-bar { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; }
+.rk-bar i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--accent), var(--d3)); }
+.rk-v { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.top-acoes { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 22px 0 8px; }
+#top > .wrap { padding-top: 36px; }
+@media (max-width: 700px) {
+  .podio { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .pod-1, .pod-2, .pod-3 { order: 0; padding-top: 26px; }
+  .rk { grid-template-columns: 1.6rem 32px minmax(0, 1fr) auto; }
+  .rk-bar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pod { transition: none; } }
