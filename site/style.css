@@ -731,3 +731,32 @@ body:not([data-view="panorama"]) .bar-sub { display: none; }
   .rk-bar { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pod { transition: none; } }
+
+/* ---------- Avaliação do site ---------- */
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.aval { padding: 40px 0; border-top: 1px solid var(--line); background: var(--surface); }
+.aval[hidden] { display: none; }
+.aval-box { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: start; }
+.aval-txt h2 { margin: 0 0 8px; font-size: 1.4rem; letter-spacing: -0.01em; }
+.aval-txt p { margin: 0; color: var(--muted); max-width: 44ch; }
+.aval-form { display: grid; gap: 12px; }
+.estrelas { border: 0; margin: 0; padding: 0; display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
+.estrelas input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.estrelas label { font-size: 2rem; line-height: 1; cursor: pointer; color: var(--line); transition: color .12s, transform .12s; padding: 2px; }
+.estrelas label::before { content: "\2605"; }
+.estrelas label:hover, .estrelas label:hover ~ label,
+.estrelas input:checked ~ label { color: #f5a524; }
+.estrelas label:hover { transform: scale(1.12); }
+.estrelas input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.aval-form textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); resize: vertical; min-height: 84px; }
+.aval-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.aval-cont { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.aval-msg { font-size: 0.9rem; font-weight: 600; }
+.aval-msg.ok { color: #1c8a4e; }
+.aval-msg.erro { color: #c0392b; }
+.aval .btn:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 760px) {
+  .aval-box { grid-template-columns: 1fr; gap: 16px; }
+  .aval { padding-bottom: 96px; }
+}

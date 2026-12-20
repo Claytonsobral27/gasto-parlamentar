@@ -101,3 +101,16 @@ Partido e estado por deputado vêm do lançamento mais recente dentro de cada an
 ## Fonte
 
 [Câmara dos Deputados — Gastos parlamentares (CEAP)](https://www.camara.leg.br/transparencia/gastos-parlamentares)
+
+## Avaliação do site
+
+O site tem uma seção "Avalie este site" (nota de 1 a 5 e comentário opcional). Como o GitHub Pages é estático, as respostas são gravadas numa planilha do Google por um Google Apps Script. Nenhum dado pessoal é pedido; ficam registrados nota, comentário, rota da página, idioma e tamanho da tela.
+
+Para ativar (uma vez, cerca de 3 minutos):
+
+1. Crie uma planilha no Google Planilhas e abra **Extensões → Apps Script**.
+2. Cole o conteúdo de `scripts/avaliacoes.gs` e salve.
+3. Clique em **Implantar → Nova implantação → Aplicativo da web**. Em "Executar como" escolha **Eu** e em "Quem pode acessar" escolha **Qualquer pessoa**. Autorize e copie o endereço terminado em `/exec`.
+4. Cole o endereço na constante `AVALIACAO_URL` de `site/avaliar.js` e publique.
+
+Sem o endereço, a seção fica oculta. As avaliações aparecem na aba `Avaliacoes` da planilha. Proteções: um envio por navegador a cada 24 h, campo isca contra robôs, limite de 500 caracteres e neutralização de fórmulas na planilha. Como o Apps Script não responde com CORS, o navegador não lê a resposta: "sem erro de rede" é tratado como enviado. Se alterar o script, faça uma nova implantação (o endereço muda ou use "Gerenciar implantações → Editar").

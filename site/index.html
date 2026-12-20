@@ -502,6 +502,36 @@
     </div>
   </dialog>
 
+  <section class="aval" id="avaliar" aria-labelledby="h-aval" hidden>
+    <div class="wrap">
+      <div class="aval-box">
+        <div class="aval-txt">
+          <h2 id="h-aval">Avalie este site</h2>
+          <p>Sua opinião ajuda a melhorar os dados e a navegação. Leva menos de um minuto e não pedimos nome nem e-mail.</p>
+        </div>
+        <form class="aval-form" id="aval-form" novalidate>
+          <fieldset class="estrelas" aria-label="Nota de 1 a 5">
+            <legend class="sr">Nota de 1 a 5</legend>
+            <input type="radio" name="nota" id="n5" value="5"><label for="n5" title="5 - Excelente"><span class="sr">5 estrelas</span></label>
+            <input type="radio" name="nota" id="n4" value="4"><label for="n4" title="4 - Bom"><span class="sr">4 estrelas</span></label>
+            <input type="radio" name="nota" id="n3" value="3"><label for="n3" title="3 - Regular"><span class="sr">3 estrelas</span></label>
+            <input type="radio" name="nota" id="n2" value="2"><label for="n2" title="2 - Ruim"><span class="sr">2 estrelas</span></label>
+            <input type="radio" name="nota" id="n1" value="1"><label for="n1" title="1 - Péssimo"><span class="sr">1 estrela</span></label>
+          </fieldset>
+          <label class="sr" for="aval-com">Comentário (opcional)</label>
+          <textarea id="aval-com" name="comentario" rows="3" maxlength="500" placeholder="Comentário (opcional): o que gostou ou o que podemos melhorar?"></textarea>
+          <input type="text" name="site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="aval-acoes">
+            <button class="btn" type="submit" id="aval-enviar">Enviar avaliação</button>
+            <span class="aval-cont" id="aval-cont">0/500</span>
+            <span class="aval-msg" id="aval-msg" role="status" aria-live="polite"></span>
+          </div>
+          <p class="note">Não envie dados pessoais no comentário. A página, o idioma e a data são registrados junto com a nota.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <footer class="foot">
     <div class="wrap">
       <p>Dados abertos da Câmara dos Deputados. Código aberto.</p>
@@ -514,5 +544,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="app.js"></script>
   <script src="detalhe.js"></script>
+  <script src="avaliar.js"></script>
 </body>
 </html>
